@@ -16,15 +16,15 @@
   <meta name="author" content="OneAmx">
   <meta name="keywords" content="">
   
-    <meta name="description" content="OpenHarmony编译子系统拆解编译命令以 rk3568 和 mkfs.exfat 为例，在 Linux 的 OpenHarmony 源码根目录，可以把流程拆成三条命令。 12345678# 1. 加载产品和部件配置，生成 build.ninja.&#x2F;build.sh --product-name rk3568 --build-only-gn# 2. 复用 build.ninja，只编译并链接">
+    <meta name="description" content="OpenHarmony编译子系统拆解编译命令以 rk3568 和 mkfs.exfat 为例，OpenHarmony 源码根目录，可以把流程拆成三条命令。 12345678# 1. 加载产品和部件配置，生成 build.ninja.&#x2F;build.sh --product-name rk3568 --build-only-gn# 2. 复用 build.ninja，只编译并链接 mkfs.exfat">
 <meta property="og:type" content="article">
 <meta property="og:title" content="OpenHarmony编译子系统">
 <meta property="og:url" content="http://example.com/2026/12/02/OpenHarmony%E7%BC%96%E8%AF%91%E5%AD%90%E7%B3%BB%E7%BB%9F/index.html">
 <meta property="og:site_name" content="喝口白桃呜龙">
-<meta property="og:description" content="OpenHarmony编译子系统拆解编译命令以 rk3568 和 mkfs.exfat 为例，在 Linux 的 OpenHarmony 源码根目录，可以把流程拆成三条命令。 12345678# 1. 加载产品和部件配置，生成 build.ninja.&#x2F;build.sh --product-name rk3568 --build-only-gn# 2. 复用 build.ninja，只编译并链接">
+<meta property="og:description" content="OpenHarmony编译子系统拆解编译命令以 rk3568 和 mkfs.exfat 为例，OpenHarmony 源码根目录，可以把流程拆成三条命令。 12345678# 1. 加载产品和部件配置，生成 build.ninja.&#x2F;build.sh --product-name rk3568 --build-only-gn# 2. 复用 build.ninja，只编译并链接 mkfs.exfat">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-12-02T13:56:04.000Z">
-<meta property="article:modified_time" content="2026-12-02T14:01:11.138Z">
+<meta property="article:modified_time" content="2026-12-02T14:10:00.500Z">
 <meta property="article:author" content="OneAmx">
 <meta name="twitter:card" content="summary_large_image">
   
@@ -214,7 +214,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          921 字
+          1k 字
         
       </span>
     
@@ -225,7 +225,7 @@
         
         
         
-          8 分钟
+          9 分钟
         
       </span>
     
@@ -276,7 +276,7 @@
             
               <div class="markdown-body">
                 
-                <h1 id="OpenHarmony编译子系统"><a href="#OpenHarmony编译子系统" class="headerlink" title="OpenHarmony编译子系统"></a>OpenHarmony编译子系统</h1><h2 id="拆解编译命令"><a href="#拆解编译命令" class="headerlink" title="拆解编译命令"></a>拆解编译命令</h2><p>以 <code>rk3568</code> 和 <code>mkfs.exfat</code> 为例，在 Linux 的 OpenHarmony 源码根目录，可以把流程拆成三条命令。</p>
+                <h1 id="OpenHarmony编译子系统"><a href="#OpenHarmony编译子系统" class="headerlink" title="OpenHarmony编译子系统"></a>OpenHarmony编译子系统</h1><h2 id="拆解编译命令"><a href="#拆解编译命令" class="headerlink" title="拆解编译命令"></a>拆解编译命令</h2><p>以 <code>rk3568</code> 和 <code>mkfs.exfat</code> 为例，OpenHarmony 源码根目录，可以把流程拆成三条命令。</p>
 <figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs sh"><span class="hljs-comment"># 1. 加载产品和部件配置，生成 build.ninja</span><br>./build.sh --product-name rk3568 --build-only-gn<br><br><span class="hljs-comment"># 2. 复用 build.ninja，只编译并链接 mkfs.exfat 及其依赖</span><br>./build.sh --product-name rk3568 --fast-rebuild --build-target third_party/exfatprogs:mkfs.exfat<br><br><span class="hljs-comment"># 3. 需要刷机镜像时，再构建 images</span><br>./build.sh --product-name rk3568 --fast-rebuild --build-target images<br></code></pre></td></tr></table></figure>
 
 <p><strong>日常只改 <code>.c</code>、<code>.cpp</code> 或 <code>.h</code>，且已有同一配置生成的 <code>build.ninja</code>，执行第 2 条就够了。</strong> 如果你想直接出整机镜像，可以跳过第 2 条，<code>images</code> 会自行构建它所依赖的模块。</p>
@@ -311,6 +311,9 @@
 <td>要查询的目标。冒号左边是 <code>BUILD.gn</code> 所在的源码目录，右边是 <code>ohos_executable(&quot;mkfs.exfat&quot;)</code> 声明的目标名。GN 标签原本是 <code>//third_party/exfatprogs:mkfs.exfat</code>，写给 Ninja 时省略开头的 <code>//</code>。</td>
 </tr>
 </tbody></table>
+<p>🎈🎈<strong>如果只改了mkfs.exfat的代码，没有改动BUILD.gn，也就是无需重新生成build.ninja，我们可以实现更极致的快速编译：</strong></p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs sh">ninja -C out/rk3568 third_party/exfatprogs:mkfs.exfat<br></code></pre></td></tr></table></figure>
+
 
                 
               </div>
