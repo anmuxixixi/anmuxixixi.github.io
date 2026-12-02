@@ -1,0 +1,824 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="OneAmx">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="OpenHarmony模块编译语法以third_party&#x2F;exfatprogs为例，主要介绍下一个模块必备的bundle.json和BUILD.gn 可以把 OpenHarmony 的构建配置理解成两层：  BUILD.gn：类似 Android 的 Android.bp，定义“源码怎么编译、生成什么、依赖谁”。 bundle.json：定义“这个部件叫什么、属于哪个子系统、对产品暴露哪些构建目">
+<meta property="og:type" content="article">
+<meta property="og:title" content="OpenHarmony模块编译语法">
+<meta property="og:url" content="http://example.com/2026/12/02/OpenHarmony%E6%A8%A1%E5%9D%97%E7%BC%96%E8%AF%91%E8%AF%AD%E6%B3%95/index.html">
+<meta property="og:site_name" content="喝口白桃呜龙">
+<meta property="og:description" content="OpenHarmony模块编译语法以third_party&#x2F;exfatprogs为例，主要介绍下一个模块必备的bundle.json和BUILD.gn 可以把 OpenHarmony 的构建配置理解成两层：  BUILD.gn：类似 Android 的 Android.bp，定义“源码怎么编译、生成什么、依赖谁”。 bundle.json：定义“这个部件叫什么、属于哪个子系统、对产品暴露哪些构建目">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="http://example.com/2026/12/02/OpenHarmony%E6%A8%A1%E5%9D%97%E7%BC%96%E8%AF%91%E8%AF%AD%E6%B3%95/image-20261202204615650.png">
+<meta property="article:published_time" content="2026-12-02T12:44:19.000Z">
+<meta property="article:modified_time" content="2026-12-02T13:21:58.678Z">
+<meta property="article:author" content="OneAmx">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="http://example.com/2026/12/02/OpenHarmony%E6%A8%A1%E5%9D%97%E7%BC%96%E8%AF%91%E8%AF%AD%E6%B3%95/image-20261202204615650.png">
+  
+  
+  
+  <title>OpenHarmony模块编译语法 - 喝口白桃呜龙</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/css/mouse.css">
+<link rel="stylesheet" href="/css/chinese-new-year.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"example.com","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":6},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>喝口白桃呜龙</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="OpenHarmony模块编译语法"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-02 20:44" pubdate>
+          2026年12月2日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          4.4k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          37 分钟
+        
+      </span>
+    
+
+    
+    
+      
+        <span id="leancloud-page-views-container" class="post-meta" style="display: none">
+          <i class="iconfont icon-eye" aria-hidden="true"></i>
+          浏览 <span id="leancloud-page-views"></span> 次
+        </span>
+        
+      
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">OpenHarmony模块编译语法</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <h1 id="OpenHarmony模块编译语法"><a href="#OpenHarmony模块编译语法" class="headerlink" title="OpenHarmony模块编译语法"></a>OpenHarmony模块编译语法</h1><p>以<code>third_party/exfatprogs</code>为例，主要介绍下一个模块必备的<code>bundle.json</code>和<code>BUILD.gn</code></p>
+<p>可以把 OpenHarmony 的构建配置理解成两层：</p>
+<ul>
+<li><code>BUILD.gn</code>：类似 Android 的 <code>Android.bp</code>，定义“源码怎么编译、生成什么、依赖谁”。</li>
+<li><code>bundle.json</code>：定义“这个部件叫什么、属于哪个子系统、对产品暴露哪些构建目标”。</li>
+</ul>
+<img src="/2026/12/02/OpenHarmony%E6%A8%A1%E5%9D%97%E7%BC%96%E8%AF%91%E8%AF%AD%E6%B3%95/image-20261202204615650.png" srcset="/img/loading.gif" lazyload alt="image-20261202204615650" style="zoom:70%;">
+
+<h2 id="bundle-json介绍"><a href="#bundle-json介绍" class="headerlink" title="bundle.json介绍"></a>bundle.json介绍</h2><p><code>bundle.json</code> 是标准 JSON，因此：</p>
+<ul>
+<li>不能写注释。</li>
+<li>最后一项后不能有逗号。</li>
+<li>字符串必须使用双引号。</li>
+<li>数组使用 <code>[]</code>，对象使用 <code>&#123;&#125;</code>。</li>
+</ul>
+<p><code>exfatprogs</code> 的主要内容可以拆成两部分。</p>
+<h3 id="包和源码信息"><a href="#包和源码信息" class="headerlink" title="包和源码信息"></a>包和源码信息</h3><figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs json"><span class="hljs-punctuation">&#123;</span><br>  <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;@ohos/exfatprogs&quot;</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">&quot;description&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;exFAT filesystem userspace utilities.&quot;</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;4.1&quot;</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">&quot;license&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;GPL-2.0-or-later&quot;</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">&quot;publishAs&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;code-segment&quot;</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">&quot;segment&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>    <span class="hljs-attr">&quot;destPath&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;third_party/exfatprogs&quot;</span><br>  <span class="hljs-punctuation">&#125;</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">&quot;licensePath&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;COPYING&quot;</span><br><span class="hljs-punctuation">&#125;</span><br></code></pre></td></tr></table></figure>
+
+<p>其中：</p>
+<ul>
+<li><code>name</code>：HPM 包名。</li>
+<li><code>version</code>：部件版本。</li>
+<li><code>license</code>：许可证标识。</li>
+<li><code>destPath</code>：源码在 OpenHarmony 源码树中的位置。</li>
+<li><code>licensePath</code>：许可证文件。</li>
+</ul>
+<h3 id="部件信息"><a href="#部件信息" class="headerlink" title="部件信息"></a>部件信息</h3><figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><code class="hljs json"><span class="hljs-attr">&quot;component&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>  <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;exfatprogs&quot;</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">&quot;subsystem&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;thirdparty&quot;</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">&quot;syscap&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">&quot;features&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">&quot;adapted_system_type&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><br>    <span class="hljs-string">&quot;standard&quot;</span><br>  <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">&quot;deps&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>    <span class="hljs-attr">&quot;components&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><br>    <span class="hljs-attr">&quot;third_party&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><br>  <span class="hljs-punctuation">&#125;</span><span class="hljs-punctuation">,</span><br>  <span class="hljs-attr">&quot;build&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>    <span class="hljs-attr">&quot;sub_component&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><br>    <span class="hljs-attr">&quot;inner_kits&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><br>      <span class="hljs-punctuation">&#123;</span><br>        <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;//third_party/exfatprogs:libexfat&quot;</span><br>      <span class="hljs-punctuation">&#125;</span><br>    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><br>    <span class="hljs-attr">&quot;test&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><br>  <span class="hljs-punctuation">&#125;</span><br><span class="hljs-punctuation">&#125;</span><br></code></pre></td></tr></table></figure>
+
+<p>主要字段：</p>
+<ul>
+<li><code>component.name</code>：部件名，对应 GN 的 <code>part_name</code>。</li>
+<li><code>component.subsystem</code>：子系统，对应 GN 的 <code>subsystem_name</code>。</li>
+<li><code>adapted_system_type</code>：适用系统类型，例如 <code>mini</code>、<code>small</code>、<code>standard</code>。</li>
+<li><code>deps.components</code>：依赖的其他 OpenHarmony 部件。</li>
+<li><code>deps.third_party</code>：依赖的其他第三方部件。</li>
+<li><code>sub_component</code>：部件正常构建入口。</li>
+<li><code>inner_kits</code>：允许其他部件依赖的模块。</li>
+<li><code>test</code>：测试目标。</li>
+</ul>
+<h2 id="BUILD-GN介绍"><a href="#BUILD-GN介绍" class="headerlink" title="BUILD.GN介绍"></a>BUILD.GN介绍</h2><h3 id="与Android-bp的大致关系"><a href="#与Android-bp的大致关系" class="headerlink" title="与Android.bp的大致关系"></a>与Android.bp的大致关系</h3><table>
+<thead>
+<tr>
+<th>Android.bp</th>
+<th>OpenHarmony GN</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>cc_binary</code></td>
+<td><code>ohos_executable</code></td>
+<td>可执行程序</td>
+</tr>
+<tr>
+<td><code>cc_library_shared</code></td>
+<td><code>ohos_shared_library</code></td>
+<td>动态库</td>
+</tr>
+<tr>
+<td><code>cc_library_static</code></td>
+<td><code>ohos_static_library</code></td>
+<td>静态库</td>
+</tr>
+<tr>
+<td><code>cc_defaults</code></td>
+<td><code>config</code></td>
+<td>公共编译参数</td>
+</tr>
+<tr>
+<td><code>cc_prebuilt_library_shared</code></td>
+<td><code>ohos_prebuilt_shared_library</code></td>
+<td>预编译动态库</td>
+</tr>
+<tr>
+<td><code>srcs</code></td>
+<td><code>sources</code></td>
+<td>源文件</td>
+</tr>
+<tr>
+<td><code>cflags</code></td>
+<td><code>cflags</code></td>
+<td>C&#x2F;C++ 编译参数</td>
+</tr>
+<tr>
+<td><code>local_include_dirs</code></td>
+<td><code>include_dirs</code></td>
+<td>头文件目录</td>
+</tr>
+<tr>
+<td><code>shared_libs</code>&#x2F;<code>static_libs</code></td>
+<td><code>deps</code>、<code>external_deps</code></td>
+<td>模块依赖</td>
+</tr>
+<tr>
+<td><code>required</code>&#x2F;<code>subdirs</code></td>
+<td><code>group</code>、<code>deps</code></td>
+<td>聚合构建目标</td>
+</tr>
+<tr>
+<td><code>product_packages</code></td>
+<td>产品配置 + <code>bundle.json</code></td>
+<td>将部件装配到产品</td>
+</tr>
+</tbody></table>
+<h3 id="exfatprogs-x2F-BUILD-gn-逐段分析"><a href="#exfatprogs-x2F-BUILD-gn-逐段分析" class="headerlink" title="exfatprogs&#x2F;BUILD.gn 逐段分析"></a>exfatprogs&#x2F;BUILD.gn 逐段分析</h3><p>导入 OpenHarmony 模板</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs gn">import(&quot;//build/ohos.gni&quot;)<br></code></pre></td></tr></table></figure>
+
+<p>这相当于加载 OpenHarmony 提供的构建规则。没有它，就不能直接使用：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs gn">ohos_executable()<br>ohos_shared_library()<br>ohos_static_library()<br></code></pre></td></tr></table></figure>
+
+<p>1️⃣<strong>group：聚合目标</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs gn">group(&quot;exfatprogs&quot;) &#123;<br>  deps = [<br>    &quot;:exfatlabel&quot;,<br>    &quot;:fsck.exfat&quot;,<br>    &quot;:mkfs.exfat&quot;,<br>  ]<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><code>group</code> 本身不生成二进制文件，只负责聚合依赖。</p>
+<p>构建<code>//third_party/exfatprogs:exfatprogs</code>时，会连带构建：</p>
+<ul>
+<li><code>exfatlabel</code></li>
+<li><code>fsck.exfat</code></li>
+<li><code>mkfs.exfat</code></li>
+</ul>
+<p>2️⃣<strong>config：公共编译参数</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><code class="hljs gn">config(&quot;exfat-defaults&quot;) &#123;<br>  cflags = [<br>    &quot;-std=gnu99&quot;,<br>    &quot;-Wno-error&quot;,<br>    &quot;-D_FILE_OFFSET_BITS=64&quot;,<br>    &quot;-DPACKAGE=\&quot;exfatprogs\&quot;&quot;,<br>    &quot;-DVERSION=\&quot;1.3.2\&quot;&quot;,<br>  ]<br><br>  include_dirs = [<br>    &quot;dump&quot;,<br>    &quot;fsck&quot;,<br>    &quot;include&quot;,<br>    &quot;label&quot;,<br>    &quot;mkfs&quot;,<br>    &quot;tune&quot;,<br>    &quot;exfat2img&quot;,<br>  ]<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>它类似：</p>
+<figure class="highlight dts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs dts"><span class="hljs-title class_">cc_defaults</span> <span class="hljs-punctuation">&#123;</span><br><span class="hljs-symbol">    name:</span> <span class="hljs-string">&quot;exfat-defaults&quot;</span>,<br><span class="hljs-symbol">    cflags:</span> [...],<br><span class="hljs-symbol">    local_include_dirs:</span> [...],<br><span class="hljs-punctuation">&#125;</span><br></code></pre></td></tr></table></figure>
+
+<p>3️⃣<strong>动态库</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs gn">ohos_shared_library(&quot;libexfat&quot;) &#123;<br>  configs = [ &quot;:exfat-defaults&quot; ]<br><br>  sources = [<br>    &quot;lib/exfat_dir.c&quot;,<br>    &quot;lib/exfat_fs.c&quot;,<br>    &quot;lib/libexfat.c&quot;,<br>  ]<br><br>  include_dirs = [ &quot;./libexfat&quot; ]<br><br>  ldflags = [ &quot;-Wl,--exclude-libs=ALL&quot; ]<br>  version_script = &quot;libexfat.map&quot;<br><br>  subsystem_name = &quot;thirdparty&quot;<br>  part_name = &quot;exfatprogs&quot;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>会生成类似：<code>libexfat.so</code></p>
+<p>重点字段：</p>
+<ul>
+<li><code>sources</code>：参与编译的源文件。</li>
+<li><code>configs</code>：使用公共编译配置。</li>
+<li><code>ldflags</code>：链接参数。</li>
+<li><code>version_script</code>：控制动态库导出符号。</li>
+<li><code>part_name</code>：所属部件，必须和 <code>bundle.json</code> 中的部件名一致。</li>
+<li><code>subsystem_name</code>：所属子系统，必须和 <code>bundle.json</code> 一致。</li>
+</ul>
+<p>4️⃣<strong>可执行文件</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><code class="hljs gn">ohos_executable(&quot;mkfs.exfat&quot;) &#123;<br>  configs = [ &quot;:exfat-defaults&quot; ]<br><br>  sources = [<br>    &quot;mkfs/mkfs.c&quot;,<br>    &quot;mkfs/upcase.c&quot;,<br>  ]<br><br>  include_dirs = [<br>    &quot;./lib&quot;,<br>    &quot;./mkfs&quot;,<br>  ]<br><br>  deps = [ &quot;:libexfat&quot; ]<br><br>  install_enable = true<br>  subsystem_name = &quot;thirdparty&quot;<br>  part_name = &quot;exfatprogs&quot;<br>  install_images = [ &quot;system&quot; ]<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<blockquote>
+<ul>
+<li>install_enable &#x3D; true</li>
+<li>install_images &#x3D; [ “system” ]</li>
+</ul>
+<p>表示允许将程序安装进 system 镜像。</p>
+<p>为了兼容不同 OpenHarmony 分支，建议需要进入镜像的可执行文件都显式写出 install_enable &#x3D; true</p>
+</blockquote>
+<h2 id="编译测试"><a href="#编译测试" class="headerlink" title="编译测试"></a>编译测试</h2><ul>
+<li>编译exfatprogs group</li>
+</ul>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs sh">./build.sh \<br>  --product-name &lt;产品名&gt; \<br>  --build-target third_party/exfatprogs:exfatprogs<br></code></pre></td></tr></table></figure>
+
+<p>只会生成<code>exfatlabel</code>、<code>fsck.exfat</code>和<code>mkfs.exfat</code></p>
+<ul>
+<li>单编mkfs.exfat</li>
+</ul>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs sh">./build.sh --product-name &lt;产品名&gt; --build-target third_party/exfatprogs:mkfs.exfat<br></code></pre></td></tr></table></figure>
+
+<p>或者</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs sh">./build.sh --product-name &lt;产品名&gt;  --build-target mkfs.exfat<br></code></pre></td></tr></table></figure>
+
+<p>最后只生成<code>mkfs.exfat</code></p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>OpenHarmony模块编译语法</div>
+      <div>http://example.com/2026/12/02/OpenHarmony模块编译语法/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>OneAmx</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月2日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/11/22/fsck-exfat%E6%96%87%E4%BB%B6%E9%81%8D%E5%8E%86%E4%BC%98%E5%8C%96/" title="fsck.exfat文件遍历优化">
+                        <span class="hidden-mobile">fsck.exfat文件遍历优化</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  <script>
+  Fluid.utils.createScript('https://lib.baomitu.com/mermaid/8.14.0/mermaid.min.js', function() {
+    mermaid.initialize({"theme":"default"});
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('mermaid' in window) {
+        mermaid.init();
+      }
+    });
+  });
+</script>
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="leancloud-site-pv-container" style="display: none">
+        总访问量 
+        <span id="leancloud-site-pv"></span>
+         次
+      </span>
+    
+    
+      <span id="leancloud-site-uv-container" style="display: none">
+        总访客数 
+        <span id="leancloud-site-uv"></span>
+         人
+      </span>
+    
+    
+
+  
+</div>
+
+  
+  
+  
+</div>
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="/js/leancloud.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+
+  <canvas class="fireworks" style="position: fixed;left: 0;top: 0;z-index: 1; pointer-events: none;" ></canvas> 
+  <script type="text/javascript" src="//cdn.bootcss.com/animejs/2.2.0/anime.min.js"></script> 
+  <script type="text/javascript" src="/js/fireworks.js"></script>
+
+<script src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"pluginRootPath":"live2dw/","pluginJsPath":"lib/","pluginModelPath":"assets/","tagMode":false,"log":false,"model":{"jsonPath":"/live2dw/assets/tororo.model.json"},"display":{"position":"left","width":250,"height":500},"mobile":{"show":true}});</script></body>
+</html>
