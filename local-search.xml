@@ -4,6 +4,19 @@
   
   
   <entry>
+    <title>OpenHarmony编译子系统</title>
+    <link href="/2026/12/02/OpenHarmony%E7%BC%96%E8%AF%91%E5%AD%90%E7%B3%BB%E7%BB%9F/"/>
+    <url>/2026/12/02/OpenHarmony%E7%BC%96%E8%AF%91%E5%AD%90%E7%B3%BB%E7%BB%9F/</url>
+    
+    <content type="html"><![CDATA[<h1 id="OpenHarmony编译子系统"><a href="#OpenHarmony编译子系统" class="headerlink" title="OpenHarmony编译子系统"></a>OpenHarmony编译子系统</h1><h2 id="拆解编译命令"><a href="#拆解编译命令" class="headerlink" title="拆解编译命令"></a>拆解编译命令</h2><p>以 <code>rk3568</code> 和 <code>mkfs.exfat</code> 为例，在 Linux 的 OpenHarmony 源码根目录，可以把流程拆成三条命令。</p><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs sh"><span class="hljs-comment"># 1. 加载产品和部件配置，生成 build.ninja</span><br>./build.sh --product-name rk3568 --build-only-gn<br><br><span class="hljs-comment"># 2. 复用 build.ninja，只编译并链接 mkfs.exfat 及其依赖</span><br>./build.sh --product-name rk3568 --fast-rebuild --build-target third_party/exfatprogs:mkfs.exfat<br><br><span class="hljs-comment"># 3. 需要刷机镜像时，再构建 images</span><br>./build.sh --product-name rk3568 --fast-rebuild --build-target images<br></code></pre></td></tr></table></figure><p><strong>日常只改 <code>.c</code>、<code>.cpp</code> 或 <code>.h</code>，且已有同一配置生成的 <code>build.ninja</code>，执行第 2 条就够了。</strong> 如果你想直接出整机镜像，可以跳过第 2 条，<code>images</code> 会自行构建它所依赖的模块。</p><p>如何查看某个部件的编译步骤，生成 <code>build.ninja</code> 后可以用：</p><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs sh">ninja -C out/rk3568 -t commands third_party/exfatprogs:mkfs.exfat<br></code></pre></td></tr></table></figure><table><thead><tr><th>参数</th><th>含义</th></tr></thead><tbody><tr><td><code>ninja</code></td><td>启动 Ninja，读取 GN 已经生成的构建规则。</td></tr><tr><td><code>-C out/rk3568</code></td><td>让 Ninja 先切换到 <code>out/rk3568</code>，然后从那里读取默认的 <code>build.ninja</code>。如果从源码根目录运行，<code>out/rk3568</code> 就是相对于源码根目录的路径。</td></tr><tr><td><code>-t</code></td><td>运行 Ninja 的一个内置工具。紧跟它的参数是工具名。</td></tr><tr><td><code>commands</code></td><td>打印这个目标及其依赖的构建命令，<strong>按所有相关输出都需要重建来列出</strong>。即使刚编完，仍可能打印很多行。</td></tr><tr><td><code>third_party/exfatprogs:mkfs.exfat</code></td><td>要查询的目标。冒号左边是 <code>BUILD.gn</code> 所在的源码目录，右边是 <code>ohos_executable(&quot;mkfs.exfat&quot;)</code> 声明的目标名。GN 标签原本是 <code>//third_party/exfatprogs:mkfs.exfat</code>，写给 Ninja 时省略开头的 <code>//</code>。</td></tr></tbody></table>]]></content>
+    
+    
+    
+  </entry>
+  
+  
+  
+  <entry>
     <title>OpenHarmony模块编译语法</title>
     <link href="/2026/12/02/OpenHarmony%E6%A8%A1%E5%9D%97%E7%BC%96%E8%AF%91%E8%AF%AD%E6%B3%95/"/>
     <url>/2026/12/02/OpenHarmony%E6%A8%A1%E5%9D%97%E7%BC%96%E8%AF%91%E8%AF%AD%E6%B3%95/</url>
