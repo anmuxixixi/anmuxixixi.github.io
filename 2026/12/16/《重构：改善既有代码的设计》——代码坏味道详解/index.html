@@ -1,0 +1,885 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="OneAmx">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="《重构：改善既有代码的设计》——代码坏味道详解代码坏味道（Code Smell）是提示代码内部结构可能存在问题的迹象。它不是编译错误，也不必然是功能缺陷：一段代码可能完全正确，却难以阅读、测试、修改和扩展。 重构的目标是改善内部结构而不改变可观察行为。不要为了消除一种味道而引入更复杂的抽象；判断依据是实际的维护成本、变化方向及系统约束，而非代码行数或参数数量的机械阈值。 本文示例均为自行编写的教学">
+<meta property="og:type" content="article">
+<meta property="og:title" content="《重构：改善既有代码的设计》——代码坏味道详解">
+<meta property="og:url" content="http://example.com/2026/12/16/%E3%80%8A%E9%87%8D%E6%9E%84%EF%BC%9A%E6%94%B9%E5%96%84%E6%97%A2%E6%9C%89%E4%BB%A3%E7%A0%81%E7%9A%84%E8%AE%BE%E8%AE%A1%E3%80%8B%E2%80%94%E2%80%94%E4%BB%A3%E7%A0%81%E5%9D%8F%E5%91%B3%E9%81%93%E8%AF%A6%E8%A7%A3/index.html">
+<meta property="og:site_name" content="喝口白桃呜龙">
+<meta property="og:description" content="《重构：改善既有代码的设计》——代码坏味道详解代码坏味道（Code Smell）是提示代码内部结构可能存在问题的迹象。它不是编译错误，也不必然是功能缺陷：一段代码可能完全正确，却难以阅读、测试、修改和扩展。 重构的目标是改善内部结构而不改变可观察行为。不要为了消除一种味道而引入更复杂的抽象；判断依据是实际的维护成本、变化方向及系统约束，而非代码行数或参数数量的机械阈值。 本文示例均为自行编写的教学">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-16T14:19:12.000Z">
+<meta property="article:modified_time" content="2026-12-16T14:23:29.696Z">
+<meta property="article:author" content="OneAmx">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>《重构：改善既有代码的设计》——代码坏味道详解 - 喝口白桃呜龙</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1749284_hj8rtnfg7um.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/css/mouse.css">
+<link rel="stylesheet" href="/css/chinese-new-year.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"example.com","root":"/","version":"1.9.4","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":6},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":null,"gtag":null,"tencent":{"sid":null,"cid":null},"woyaola":null,"cnzz":null,"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false}},"search_path":"/local-search.xml"};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 6.3.0"></head>
+
+
+<body>
+  
+
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>喝口白桃呜龙</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="《重构：改善既有代码的设计》——代码坏味道详解"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-16 22:19" pubdate>
+          2026年12月16日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          18k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          151 分钟
+        
+      </span>
+    
+
+    
+    
+      
+        <span id="leancloud-page-views-container" class="post-meta" style="display: none">
+          <i class="iconfont icon-eye" aria-hidden="true"></i>
+          浏览 <span id="leancloud-page-views"></span> 次
+        </span>
+        
+      
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <!-- SEO header -->
+            <h1 style="display: none">《重构：改善既有代码的设计》——代码坏味道详解</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <h1 id="《重构：改善既有代码的设计》——代码坏味道详解"><a href="#《重构：改善既有代码的设计》——代码坏味道详解" class="headerlink" title="《重构：改善既有代码的设计》——代码坏味道详解"></a>《重构：改善既有代码的设计》——代码坏味道详解</h1><p>代码坏味道（Code Smell）是提示代码内部结构可能存在问题的迹象。它不是编译错误，也不必然是功能缺陷：一段代码可能完全正确，却难以阅读、测试、修改和扩展。</p>
+<p>重构的目标是改善内部结构而不改变可观察行为。不要为了消除一种味道而引入更复杂的抽象；判断依据是实际的维护成本、变化方向及系统约束，而非代码行数或参数数量的机械阈值。</p>
+<p>本文示例均为自行编写的教学片段，并非原书代码或真实 Linux 内核实现。优先采用磁盘、文件系统、I&#x2F;O、设备驱动等场景。C++ 示例部分使用 C++17&#x2F;20 特性；为突出设计差异，省略了头文件、部分辅助函数实现、错误处理细节及并发保护，不是可独立编译的完整工程，也未进行编译测试。前后示例原则上应保持行为一致，真实工程还应验证错误码、边界、资源生命周期及性能。</p>
+<h2 id="24种代码坏味道"><a href="#24种代码坏味道" class="headerlink" title="24种代码坏味道"></a>24种代码坏味道</h2><h3 id="01-神秘命名（Mysterious-Name）"><a href="#01-神秘命名（Mysterious-Name）" class="headerlink" title="01. 神秘命名（Mysterious Name）"></a>01. 神秘命名（Mysterious Name）</h3><p><strong>含义：</strong> 变量、函数、类的名字没有表达其真正的含义，需要阅读实现甚至追踪调用栈才能理解。</p>
+<p><strong>识别信号：</strong> <code>tmp</code>、<code>flag</code>、<code>handle()</code>、<code>do_work()</code> 等名字脱离上下文后无法说明作用；容量、时间没有单位；返回值语义不明确。</p>
+<p><strong>重构前：</strong> 根据写入量计算超过阈值的情况，但名称无法表达用途。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">bool</span> <span class="hljs-title function_">check</span><span class="hljs-params">(<span class="hljs-type">uint64_t</span> a, <span class="hljs-type">uint64_t</span> b)</span><br>&#123;<br>    <span class="hljs-keyword">return</span> a &gt;= b;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后：</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">bool</span> <span class="hljs-title function_">is_write_budget_exhausted</span><span class="hljs-params">(<span class="hljs-type">uint64_t</span> written_bytes,</span><br><span class="hljs-params">                               <span class="hljs-type">uint64_t</span> budget_bytes)</span><br>&#123;<br>    <span class="hljs-keyword">return</span> written_bytes &gt;= budget_bytes;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构手段：</strong> Change Function Declaration、Rename Variable、Rename Field。</p>
+<p><strong>注意：</strong> 循环下标 <code>i</code>、短作用域临时变量并非必须使用长名字。名称难以确定也可能说明函数承担了过多职责。</p>
+<h3 id="02-重复代码（Duplicated-Code）"><a href="#02-重复代码（Duplicated-Code）" class="headerlink" title="02. 重复代码（Duplicated Code）"></a>02. 重复代码（Duplicated Code）</h3><p><strong>含义：</strong> 同一业务规则或处理过程出现在多个地方；规则改变时容易只修改其中一处。</p>
+<p><strong>重构前：</strong> 读写请求分别校验磁盘范围。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> <span class="hljs-title function_">disk_read</span><span class="hljs-params">(<span class="hljs-type">uint64_t</span> offset, <span class="hljs-type">uint64_t</span> len, <span class="hljs-type">uint64_t</span> capacity)</span><br>&#123;<br>    <span class="hljs-keyword">if</span> (offset &gt; capacity || len &gt; capacity - offset)<br>        <span class="hljs-keyword">return</span> -EINVAL;<br>    <span class="hljs-keyword">return</span> submit_read(offset, len);<br>&#125;<br><br><span class="hljs-type">int</span> <span class="hljs-title function_">disk_write</span><span class="hljs-params">(<span class="hljs-type">uint64_t</span> offset, <span class="hljs-type">uint64_t</span> len, <span class="hljs-type">uint64_t</span> capacity)</span><br>&#123;<br>    <span class="hljs-keyword">if</span> (offset &gt; capacity || len &gt; capacity - offset)<br>        <span class="hljs-keyword">return</span> -EINVAL;<br>    <span class="hljs-keyword">return</span> submit_write(offset, len);<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后：</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">bool</span> <span class="hljs-title function_">range_valid</span><span class="hljs-params">(<span class="hljs-type">uint64_t</span> offset, <span class="hljs-type">uint64_t</span> len, <span class="hljs-type">uint64_t</span> capacity)</span><br>&#123;<br>    <span class="hljs-keyword">return</span> offset &lt;= capacity &amp;&amp; len &lt;= capacity - offset;<br>&#125;<br><br><span class="hljs-type">int</span> <span class="hljs-title function_">disk_read</span><span class="hljs-params">(<span class="hljs-type">uint64_t</span> offset, <span class="hljs-type">uint64_t</span> len, <span class="hljs-type">uint64_t</span> capacity)</span><br>&#123;<br>    <span class="hljs-keyword">if</span> (!range_valid(offset, len, capacity))<br>        <span class="hljs-keyword">return</span> -EINVAL;<br>    <span class="hljs-keyword">return</span> submit_read(offset, len);<br>&#125;<br><br><span class="hljs-type">int</span> <span class="hljs-title function_">disk_write</span><span class="hljs-params">(<span class="hljs-type">uint64_t</span> offset, <span class="hljs-type">uint64_t</span> len, <span class="hljs-type">uint64_t</span> capacity)</span><br>&#123;<br>    <span class="hljs-keyword">if</span> (!range_valid(offset, len, capacity))<br>        <span class="hljs-keyword">return</span> -EINVAL;<br>    <span class="hljs-keyword">return</span> submit_write(offset, len);<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构手段：</strong> Extract Function、Slide Statements、Pull Up Method。</p>
+<p><strong>注意：</strong> 应消除同一知识的重复，而非强行合并只是碰巧相似、未来变化方向不同的代码。这里使用减法避免 <code>offset + len</code> 溢出。</p>
+<h3 id="03-过长函数（Long-Function，第一版-Long-Method）"><a href="#03-过长函数（Long-Function，第一版-Long-Method）" class="headerlink" title="03. 过长函数（Long Function，第一版 Long Method）"></a>03. 过长函数（Long Function，第一版 Long Method）</h3><p><strong>含义：</strong> 一个函数中塞入多个层次的逻辑，读者难以把握主流程，局部修改也容易影响其他阶段。</p>
+<p><strong>重构前：</strong> 一个简化的格式化流程包含参数校验、元数据准备、写入、同步和验证；省略的底层实现还可能进一步膨胀函数。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> <span class="hljs-title function_">format_disk</span><span class="hljs-params">(<span class="hljs-keyword">struct</span> device *dev)</span><br>&#123;<br>    <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">layout</span> <span class="hljs-title">layout</span>;</span><br>    <span class="hljs-type">int</span> ret;<br><br>    <span class="hljs-keyword">if</span> (!dev || !dev-&gt;capacity)<br>        <span class="hljs-keyword">return</span> -EINVAL;<br>    ret = calculate_layout(dev, &amp;layout);<br>    <span class="hljs-keyword">if</span> (ret)<br>        <span class="hljs-keyword">return</span> ret;<br>    ret = write_boot(dev, &amp;layout);<br>    <span class="hljs-keyword">if</span> (ret)<br>        <span class="hljs-keyword">return</span> ret;<br>    ret = write_fat(dev, &amp;layout);<br>    <span class="hljs-keyword">if</span> (ret)<br>        <span class="hljs-keyword">return</span> ret;<br>    ret = write_bitmap(dev, &amp;layout);<br>    <span class="hljs-keyword">if</span> (ret)<br>        <span class="hljs-keyword">return</span> ret;<br>    ret = flush_device(dev);<br>    <span class="hljs-keyword">if</span> (ret)<br>        <span class="hljs-keyword">return</span> ret;<br>    <span class="hljs-keyword">return</span> verify_metadata(dev, &amp;layout);<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后：</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">write_metadata</span><span class="hljs-params">(<span class="hljs-keyword">struct</span> device *dev, <span class="hljs-type">const</span> <span class="hljs-keyword">struct</span> layout *layout)</span><br>&#123;<br>    <span class="hljs-type">int</span> ret = write_boot(dev, layout);<br>    <span class="hljs-keyword">if</span> (ret)<br>        <span class="hljs-keyword">return</span> ret;<br>    ret = write_fat(dev, layout);<br>    <span class="hljs-keyword">if</span> (ret)<br>        <span class="hljs-keyword">return</span> ret;<br>    <span class="hljs-keyword">return</span> write_bitmap(dev, layout);<br>&#125;<br><br><span class="hljs-type">int</span> <span class="hljs-title function_">format_disk</span><span class="hljs-params">(<span class="hljs-keyword">struct</span> device *dev)</span><br>&#123;<br>    <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">layout</span> <span class="hljs-title">layout</span>;</span><br>    <span class="hljs-type">int</span> ret;<br><br>    <span class="hljs-keyword">if</span> (!dev || !dev-&gt;capacity)<br>        <span class="hljs-keyword">return</span> -EINVAL;<br>    ret = calculate_layout(dev, &amp;layout);<br>    <span class="hljs-keyword">if</span> (ret)<br>        <span class="hljs-keyword">return</span> ret;<br>    ret = write_metadata(dev, &amp;layout);<br>    <span class="hljs-keyword">if</span> (ret)<br>        <span class="hljs-keyword">return</span> ret;<br>    ret = flush_device(dev);<br>    <span class="hljs-keyword">if</span> (ret)<br>        <span class="hljs-keyword">return</span> ret;<br>    <span class="hljs-keyword">return</span> verify_metadata(dev, &amp;layout);<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构手段：</strong> Extract Function、Split Phase、Replace Function with Command（当局部变量耦合严重时考虑）。</p>
+<p><strong>注意：</strong> 不要只追求短函数。内核错误退出、统一清理路径、顺序敏感的硬件初始化等，有时保持在一个函数中更清晰。</p>
+<h3 id="04-过长参数列表（Long-Parameter-List）"><a href="#04-过长参数列表（Long-Parameter-List）" class="headerlink" title="04. 过长参数列表（Long Parameter List）"></a>04. 过长参数列表（Long Parameter List）</h3><p><strong>含义：</strong> 调用者必须提供大量参数，尤其是连续同类型参数或多个布尔参数时，容易传错。</p>
+<p><strong>重构前：</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> <span class="hljs-title function_">submit_io</span><span class="hljs-params">(<span class="hljs-type">int</span> fd, <span class="hljs-type">uint64_t</span> offset, <span class="hljs-type">size_t</span> len, <span class="hljs-type">void</span> *buf,</span><br><span class="hljs-params">              <span class="hljs-type">bool</span> write, <span class="hljs-type">bool</span> sync, <span class="hljs-type">unsigned</span> timeout_ms)</span>;<br><br>submit_io(fd, <span class="hljs-number">4096</span>, <span class="hljs-number">512</span>, buf, <span class="hljs-literal">true</span>, <span class="hljs-literal">false</span>, <span class="hljs-number">1000</span>);<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后：</strong> 把请求与选项组成具名结构体。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-class"><span class="hljs-keyword">enum</span> <span class="hljs-title">io_direction</span> &#123;</span> IO_READ, IO_WRITE &#125;;<br><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">io_request</span> &#123;</span><br>    <span class="hljs-type">int</span> fd;<br>    <span class="hljs-type">uint64_t</span> offset;<br>    <span class="hljs-type">size_t</span> len;<br>    <span class="hljs-type">void</span> *buf;<br>    <span class="hljs-class"><span class="hljs-keyword">enum</span> <span class="hljs-title">io_direction</span> <span class="hljs-title">direction</span>;</span><br>    <span class="hljs-type">bool</span> sync;<br>    <span class="hljs-type">unsigned</span> timeout_ms;<br>&#125;;<br><br><span class="hljs-type">int</span> <span class="hljs-title function_">submit_io</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-keyword">struct</span> io_request *req)</span>;<br><br><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">io_request</span> <span class="hljs-title">req</span> =</span> &#123;<br>    .fd = fd, .offset = <span class="hljs-number">4096</span>, .len = <span class="hljs-number">512</span>, .buf = buf,<br>    .direction = IO_WRITE, .sync = <span class="hljs-literal">false</span>, .timeout_ms = <span class="hljs-number">1000</span>,<br>&#125;;<br>submit_io(&amp;req);<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构手段：</strong> Introduce Parameter Object、Preserve Whole Object、Remove Flag Argument、Replace Parameter with Query。</p>
+<p><strong>注意：</strong> 参数对象必须有清晰语义；不要把毫不相关的数据塞进一个万能 <code>context</code> 结构体。布尔参数若是自然的配置项，可以保留；若用于切换两种不同操作，则考虑拆成两个明确接口。</p>
+<h3 id="05-全局数据（Global-Data）"><a href="#05-全局数据（Global-Data）" class="headerlink" title="05. 全局数据（Global Data）"></a>05. 全局数据（Global Data）</h3><p><strong>含义：</strong> 状态能被任意位置读取和修改，难以追踪变化来源及保证一致性。</p>
+<p><strong>重构前：</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">unsigned</span> io_timeout_ms = <span class="hljs-number">1000</span>;<br><br><span class="hljs-comment">// module_a.c</span><br>io_timeout_ms = <span class="hljs-number">3000</span>;<br><span class="hljs-comment">// module_b.c</span><br>io_timeout_ms = <span class="hljs-number">5000</span>;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后：</strong> 将变量隐藏在所属模块，并通过统一入口修改。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">// io_config.c</span><br><span class="hljs-type">static</span> <span class="hljs-type">unsigned</span> io_timeout_ms = <span class="hljs-number">1000</span>;<br><br><span class="hljs-type">unsigned</span> <span class="hljs-title function_">io_get_timeout_ms</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span><br>&#123;<br>    <span class="hljs-keyword">return</span> io_timeout_ms;<br>&#125;<br><br><span class="hljs-type">void</span> <span class="hljs-title function_">io_set_timeout_ms</span><span class="hljs-params">(<span class="hljs-type">unsigned</span> value)</span><br>&#123;<br>    io_timeout_ms = value;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构手段：</strong> Encapsulate Variable；有条件时进一步将状态放入设备实例，通过依赖注入传递。</p>
+<p><strong>注意：</strong> <code>static</code> 只限制可见范围，不保证线程安全。若多线程访问，应按语义使用锁或原子操作。只读全局常量、明确生命周期的全局资源不必一律消除。</p>
+<h3 id="06-可变数据（Mutable-Data）"><a href="#06-可变数据（Mutable-Data）" class="headerlink" title="06. 可变数据（Mutable Data）"></a>06. 可变数据（Mutable Data）</h3><p><strong>含义：</strong> 同一状态存在多个修改入口，或者存储了可由其他字段计算的值，导致各字段之间容易不一致。</p>
+<p><strong>重构前：</strong></p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">Space</span> &#123;<br>    <span class="hljs-type">uint64_t</span> total;<br>    <span class="hljs-type">uint64_t</span> used;<br>    <span class="hljs-type">uint64_t</span> free;<br>&#125;;<br><br><span class="hljs-comment">// 初始状态满足 free == total - used。</span><br>space.used += bytes;<br>space.free -= bytes;  <span class="hljs-comment">// 其他路径可能忘记更新 free</span><br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后：</strong> 不再独立维护可推导字段，并把变化集中到接口。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Space</span> &#123;<br>    <span class="hljs-type">uint64_t</span> total_;<br>    <span class="hljs-type">uint64_t</span> used_;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-built_in">Space</span>(<span class="hljs-type">uint64_t</span> total, <span class="hljs-type">uint64_t</span> used) : <span class="hljs-built_in">total_</span>(total), <span class="hljs-built_in">used_</span>(used) &#123;&#125;<br>    <span class="hljs-function"><span class="hljs-type">uint64_t</span> <span class="hljs-title">free_bytes</span><span class="hljs-params">()</span> <span class="hljs-type">const</span> </span>&#123; <span class="hljs-keyword">return</span> total_ - used_; &#125;<br>    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">allocate</span><span class="hljs-params">(<span class="hljs-type">uint64_t</span> bytes)</span> </span>&#123; used_ += bytes; &#125;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p>示例假设初始 <code>used &lt;= total</code>，且调用者只提交有效分配量；生产接口应检查容量、溢出和并发，或通过既有上层约束保证不变量。</p>
+<p><strong>重构手段：</strong> Encapsulate Variable、Remove Setting Method、Replace Derived Variable with Query、Separate Query from Modifier。</p>
+<p><strong>注意：</strong> 可变状态在文件系统、缓存、驱动中不可避免。真正应避免的是无约束修改、隐藏副作用和无法维护的不变量。派生值计算昂贵时可保留受控缓存。</p>
+<h3 id="07-发散式变化（Divergent-Change）"><a href="#07-发散式变化（Divergent-Change）" class="headerlink" title="07. 发散式变化（Divergent Change）"></a>07. 发散式变化（Divergent Change）</h3><p><strong>含义：</strong> 同一个模块因为多种彼此独立的需求变化而被反复修改，即一个模块承担了多种变化原因。</p>
+<p><strong>重构前：</strong> 文件系统管理器同时负责挂载、健康信息采集和上报。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">StorageManager</span> &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">mount</span><span class="hljs-params">()</span></span>;<br>    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">unmount</span><span class="hljs-params">()</span></span>;<br>    <span class="hljs-function">Health <span class="hljs-title">read_health</span><span class="hljs-params">()</span></span>;<br>    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">report_health</span><span class="hljs-params">(<span class="hljs-type">const</span> Health&amp; h)</span></span>;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p>挂载策略改变、设备健康协议改变、上报格式改变，都要修改这个类。</p>
+<p><strong>重构后：</strong> 按变化原因分离。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">MountManager</span> &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">mount</span><span class="hljs-params">()</span></span>;<br>    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">unmount</span><span class="hljs-params">()</span></span>;<br>&#125;;<br><span class="hljs-keyword">class</span> <span class="hljs-title class_">HealthReader</span> &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function">Health <span class="hljs-title">read_health</span><span class="hljs-params">()</span></span>;<br>&#125;;<br><span class="hljs-keyword">class</span> <span class="hljs-title class_">HealthReporter</span> &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">report_health</span><span class="hljs-params">(<span class="hljs-type">const</span> Health&amp; h)</span></span>;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构手段：</strong> Extract Class、Split Phase、Move Function、Move Field。C 语言中可按模块划分 <code>.c/.h</code>。</p>
+<p><strong>注意：</strong> 把职责拆成若干类后仍需保持依赖方向清晰。多个方法并不必然表示发散式变化；关键是它们是否因不同业务原因变化。</p>
+<h3 id="08-霰弹式修改（Shotgun-Surgery）"><a href="#08-霰弹式修改（Shotgun-Surgery）" class="headerlink" title="08. 霰弹式修改（Shotgun Surgery）"></a>08. 霰弹式修改（Shotgun Surgery）</h3><p><strong>含义：</strong> 一项需求或同一个规则的变化，需要同时修改许多类、文件或函数，与发散式变化的方向相反。</p>
+<p><strong>重构前：</strong> 同一个 I&#x2F;O 超时策略分散到多个模块。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">// read.c</span><br><span class="hljs-keyword">if</span> (elapsed_ms &gt;= <span class="hljs-number">1000</span>) <span class="hljs-keyword">return</span> -ETIMEDOUT;<br><span class="hljs-comment">// write.c</span><br><span class="hljs-keyword">if</span> (elapsed_ms &gt;= <span class="hljs-number">1000</span>) <span class="hljs-keyword">return</span> -ETIMEDOUT;<br><span class="hljs-comment">// verify.c</span><br><span class="hljs-keyword">if</span> (elapsed_ms &gt;= <span class="hljs-number">1000</span>) <span class="hljs-keyword">return</span> -ETIMEDOUT;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后：</strong> 统一规则，由各调用点复用。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">// io_policy.c</span><br><span class="hljs-type">bool</span> <span class="hljs-title function_">io_has_timed_out</span><span class="hljs-params">(<span class="hljs-type">uint64_t</span> elapsed_ms)</span><br>&#123;<br>    <span class="hljs-keyword">return</span> elapsed_ms &gt;= <span class="hljs-number">1000</span>;<br>&#125;<br><br><span class="hljs-comment">// read.c / write.c / verify.c</span><br><span class="hljs-keyword">if</span> (io_has_timed_out(elapsed_ms))<br>    <span class="hljs-keyword">return</span> -ETIMEDOUT;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构手段：</strong> Move Function、Move Field、Combine Functions into Class，必要时合并过度拆分的类。</p>
+<p><strong>注意：</strong> 本例也具有重复代码味道，但霰弹式修改关注的是变更传播范围。只有超时策略确实共享才应统一；独立的读写超时不应仅因数值相同而合并。</p>
+<h3 id="09-依恋情结（Feature-Envy）"><a href="#09-依恋情结（Feature-Envy）" class="headerlink" title="09. 依恋情结（Feature Envy）"></a>09. 依恋情结（Feature Envy）</h3><p><strong>含义：</strong> 一个函数对另一个对象的数据比自身数据更感兴趣，说明行为可能放错了位置。</p>
+<p><strong>重构前：</strong> 报告类负责计算设备空间使用率，完全依赖设备的字段。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Device</span> &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-type">uint64_t</span> total_bytes;<br>    <span class="hljs-type">uint64_t</span> used_bytes;<br>&#125;;<br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">Report</span> &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-type">double</span> <span class="hljs-title">usage</span><span class="hljs-params">(<span class="hljs-type">const</span> Device&amp; dev)</span> <span class="hljs-type">const</span> </span>&#123;<br>        <span class="hljs-keyword">return</span> dev.total_bytes == <span class="hljs-number">0</span> ? <span class="hljs-number">0.0</span> :<br>            <span class="hljs-number">100.0</span> * dev.used_bytes / dev.total_bytes;<br>    &#125;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后：</strong> 计算行为移到拥有数据的对象。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Device</span> &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-type">uint64_t</span> total_bytes;<br>    <span class="hljs-type">uint64_t</span> used_bytes;<br>    <span class="hljs-function"><span class="hljs-type">double</span> <span class="hljs-title">usage_percent</span><span class="hljs-params">()</span> <span class="hljs-type">const</span> </span>&#123;<br>        <span class="hljs-keyword">return</span> total_bytes == <span class="hljs-number">0</span> ? <span class="hljs-number">0.0</span> :<br>            <span class="hljs-number">100.0</span> * used_bytes / total_bytes;<br>    &#125;<br>&#125;;<br><br><span class="hljs-comment">// 调用者：dev.usage_percent()</span><br></code></pre></td></tr></table></figure>
+
+<p><strong>重构手段：</strong> Move Function；若函数只有部分逻辑依恋其他对象，先 Extract Function 再搬移。</p>
+<p><strong>注意：</strong> 策略、访问者、序列化器等刻意将行为与数据分离的设计可以是合理例外。</p>
+<h3 id="10-数据泥团（Data-Clumps）"><a href="#10-数据泥团（Data-Clumps）" class="headerlink" title="10. 数据泥团（Data Clumps）"></a>10. 数据泥团（Data Clumps）</h3><p><strong>含义：</strong> 一组具有共同语义的数据反复成组出现，但没有形成独立的抽象。</p>
+<p><strong>重构前：</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> <span class="hljs-title function_">disk_read</span><span class="hljs-params">(<span class="hljs-type">int</span> fd, <span class="hljs-type">uint64_t</span> offset, <span class="hljs-type">size_t</span> len, <span class="hljs-type">void</span> *buf)</span>;<br><span class="hljs-type">int</span> <span class="hljs-title function_">disk_write</span><span class="hljs-params">(<span class="hljs-type">int</span> fd, <span class="hljs-type">uint64_t</span> offset, <span class="hljs-type">size_t</span> len, <span class="hljs-type">const</span> <span class="hljs-type">void</span> *buf)</span>;<br><span class="hljs-type">int</span> <span class="hljs-title function_">disk_verify</span><span class="hljs-params">(<span class="hljs-type">int</span> fd, <span class="hljs-type">uint64_t</span> offset, <span class="hljs-type">size_t</span> len)</span>;<br></code></pre></td></tr></table></figure>
+
+<p><code>fd</code>、<code>offset</code>、<code>len</code> 描述同一磁盘区域。</p>
+<p><strong>重构后：</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">disk_region</span> &#123;</span><br>    <span class="hljs-type">int</span> fd;<br>    <span class="hljs-type">uint64_t</span> offset;<br>    <span class="hljs-type">size_t</span> len;<br>&#125;;<br><br><span class="hljs-type">int</span> <span class="hljs-title function_">disk_read</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-keyword">struct</span> disk_region *r, <span class="hljs-type">void</span> *buf)</span>;<br><span class="hljs-type">int</span> <span class="hljs-title function_">disk_write</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-keyword">struct</span> disk_region *r, <span class="hljs-type">const</span> <span class="hljs-type">void</span> *buf)</span>;<br><span class="hljs-type">int</span> <span class="hljs-title function_">disk_verify</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-keyword">struct</span> disk_region *r)</span>;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构手段：</strong> Extract Class、Introduce Parameter Object、Preserve Whole Object。C 中常用 <code>struct</code> 加配套操作函数。</p>
+<p><strong>判断技巧：</strong> 移除组内某个字段后，剩余字段是否难以完整表达原来的概念？还要结合该组合是否频繁出现。仅两三个参数也可能构成泥团。</p>
+<h3 id="11-基本类型偏执（Primitive-Obsession）"><a href="#11-基本类型偏执（Primitive-Obsession）" class="headerlink" title="11. 基本类型偏执（Primitive Obsession）"></a>11. 基本类型偏执（Primitive Obsession）</h3><p><strong>含义：</strong> 使用 <code>int</code>、<code>long</code>、字符串等通用类型表达带有领域意义、单位、合法值或运算规则的概念，导致规则散落各处。</p>
+<p><strong>重构前：</strong> 两种单位都使用 <code>uint64_t</code>，误传时编译器无法识别。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">submit_read</span><span class="hljs-params">(<span class="hljs-type">uint64_t</span> lba, <span class="hljs-type">uint64_t</span> sectors)</span></span>;<br><span class="hljs-type">uint64_t</span> offset_bytes = <span class="hljs-number">4096</span>;<br><span class="hljs-built_in">submit_read</span>(offset_bytes / <span class="hljs-number">512</span>, <span class="hljs-number">8</span>);<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后：</strong> 使用明确的领域类型。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">Lba</span> &#123; <span class="hljs-type">uint64_t</span> value; &#125;;<br><span class="hljs-keyword">struct</span> <span class="hljs-title class_">SectorCount</span> &#123; <span class="hljs-type">uint64_t</span> value; &#125;;<br><span class="hljs-keyword">struct</span> <span class="hljs-title class_">ByteOffset</span> &#123; <span class="hljs-type">uint64_t</span> value; &#125;;<br><br><span class="hljs-comment">// 仅示例：逻辑扇区为 512 字节且 offset 已对齐。</span><br><span class="hljs-function">Lba <span class="hljs-title">to_lba</span><span class="hljs-params">(ByteOffset offset)</span> </span>&#123; <span class="hljs-keyword">return</span> Lba&#123;offset.value / <span class="hljs-number">512</span>&#125;; &#125;<br><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">submit_read</span><span class="hljs-params">(Lba lba, SectorCount count)</span></span>;<br><br><span class="hljs-built_in">submit_read</span>(<span class="hljs-built_in">to_lba</span>(ByteOffset&#123;<span class="hljs-number">4096</span>&#125;), SectorCount&#123;<span class="hljs-number">8</span>&#125;);<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构手段：</strong> Replace Primitive with Object、Replace Type Code with Subclasses、Extract Class。</p>
+<p><strong>注意：</strong> C 的 <code>typedef uint64_t lba_t</code> 通常只是别名，不能阻止与其他整数混用；需要更强类型隔离时可采用结构体。真实设备逻辑扇区大小可能不是 512 字节，应使用实际设备参数。</p>
+<h3 id="12-重复的-switch（Repeated-Switches）"><a href="#12-重复的-switch（Repeated-Switches）" class="headerlink" title="12. 重复的 switch（Repeated Switches）"></a>12. 重复的 switch（Repeated Switches）</h3><p><strong>含义：</strong> 多处代码对同一类型或状态做相同的条件分派。增加一个类型就要修改所有分支。</p>
+<p><strong>重构前：</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> <span class="hljs-title function_">device_read</span><span class="hljs-params">(<span class="hljs-keyword">struct</span> device *d)</span><br>&#123;<br>    <span class="hljs-keyword">switch</span> (d-&gt;type) &#123;<br>    <span class="hljs-keyword">case</span> DEV_UFS: <span class="hljs-keyword">return</span> ufs_read(d);<br>    <span class="hljs-keyword">case</span> DEV_USB: <span class="hljs-keyword">return</span> usb_read(d);<br>    <span class="hljs-keyword">default</span>: <span class="hljs-keyword">return</span> -EINVAL;<br>    &#125;<br>&#125;<br><span class="hljs-type">int</span> <span class="hljs-title function_">device_flush</span><span class="hljs-params">(<span class="hljs-keyword">struct</span> device *d)</span><br>&#123;<br>    <span class="hljs-keyword">switch</span> (d-&gt;type) &#123;<br>    <span class="hljs-keyword">case</span> DEV_UFS: <span class="hljs-keyword">return</span> ufs_flush(d);<br>    <span class="hljs-keyword">case</span> DEV_USB: <span class="hljs-keyword">return</span> usb_flush(d);<br>    <span class="hljs-keyword">default</span>: <span class="hljs-keyword">return</span> -EINVAL;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后：</strong> 使用 C 的操作表实现统一分派（假设设备结构已增加 <code>ops</code> 字段，且在初始化时选择对应操作表）。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">device_ops</span> &#123;</span><br>    <span class="hljs-type">int</span> (*read)(<span class="hljs-keyword">struct</span> device *);<br>    <span class="hljs-type">int</span> (*flush)(<span class="hljs-keyword">struct</span> device *);<br>&#125;;<br><br><span class="hljs-type">static</span> <span class="hljs-type">const</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">device_ops</span> <span class="hljs-title">ufs_ops</span> =</span> &#123;<br>    .read = ufs_read, .flush = ufs_flush,<br>&#125;;<br><span class="hljs-type">static</span> <span class="hljs-type">const</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">device_ops</span> <span class="hljs-title">usb_ops</span> =</span> &#123;<br>    .read = usb_read, .flush = usb_flush,<br>&#125;;<br><br><span class="hljs-type">int</span> <span class="hljs-title function_">device_read</span><span class="hljs-params">(<span class="hljs-keyword">struct</span> device *d)</span><br>&#123;<br>    <span class="hljs-keyword">return</span> d-&gt;ops ? d-&gt;ops-&gt;read(d) : -EINVAL;<br>&#125;<br><span class="hljs-type">int</span> <span class="hljs-title function_">device_flush</span><span class="hljs-params">(<span class="hljs-keyword">struct</span> device *d)</span><br>&#123;<br>    <span class="hljs-keyword">return</span> d-&gt;ops ? d-&gt;ops-&gt;flush(d) : -EINVAL;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构手段：</strong> Replace Conditional with Polymorphism。C++ 可使用虚函数；C 可使用函数指针表。</p>
+<p><strong>注意：</strong> 不是所有 <code>switch</code> 都有坏味道。单一协议解码、状态机、稳定的枚举转换通常适合 <code>switch</code>。Linux 的 <code>file_operations</code> 是操作表设计的一个真实参考，但不代表内核所有条件分支都应该改成操作表。</p>
+<h3 id="13-循环语句（Loops）"><a href="#13-循环语句（Loops）" class="headerlink" title="13. 循环语句（Loops）"></a>13. 循环语句（Loops）</h3><p><strong>含义：</strong> 循环中混合了过滤、转换和聚合等步骤，数据处理意图被控制流细节淹没。</p>
+<p><strong>重构前：</strong></p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs cpp">std::vector&lt;<span class="hljs-type">uint64_t</span>&gt; sizes;<br><span class="hljs-keyword">for</span> (<span class="hljs-type">const</span> <span class="hljs-keyword">auto</span>&amp; file : files) &#123;<br>    <span class="hljs-keyword">if</span> (file.<span class="hljs-built_in">is_regular</span>())<br>        sizes.<span class="hljs-built_in">push_back</span>(file.<span class="hljs-built_in">size_bytes</span>());<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后（C++20 ranges）：</strong></p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">auto</span> regular_sizes = files<br>    | std::views::<span class="hljs-built_in">filter</span>([](<span class="hljs-type">const</span> <span class="hljs-keyword">auto</span>&amp; f) &#123; <span class="hljs-keyword">return</span> f.<span class="hljs-built_in">is_regular</span>(); &#125;)<br>    | std::views::<span class="hljs-built_in">transform</span>([](<span class="hljs-type">const</span> <span class="hljs-keyword">auto</span>&amp; f) &#123; <span class="hljs-keyword">return</span> f.<span class="hljs-built_in">size_bytes</span>(); &#125;);<br><br>std::vector&lt;<span class="hljs-type">uint64_t</span>&gt; sizes;<br><span class="hljs-keyword">for</span> (<span class="hljs-keyword">auto</span> size : regular_sizes)<br>    sizes.<span class="hljs-built_in">push_back</span>(size);<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构手段：</strong> Replace Loop with Pipeline；复杂循环也可以 Split Loop 或 Extract Function。</p>
+<p><strong>注意：</strong> 该示例保留最终物化循环，并在同一位置消费 view。管道是表达意图的手段，不是强制替换。内核 C 代码、实时路径、复杂提前退出或带副作用的遍历应优先考虑清晰性和性能；拆循环还可能增加遍历次数。</p>
+<h3 id="14-冗赘的元素（Lazy-Element，第一版-Lazy-Class）"><a href="#14-冗赘的元素（Lazy-Element，第一版-Lazy-Class）" class="headerlink" title="14. 冗赘的元素（Lazy Element，第一版 Lazy Class）"></a>14. 冗赘的元素（Lazy Element，第一版 Lazy Class）</h3><p><strong>含义：</strong> 一个函数、类或其他抽象层几乎不提供独立价值，却增加了阅读和跳转成本。</p>
+<p><strong>重构前：</strong> 假设 <code>flush_device()</code> 已经是公开、语义明确的接口。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">do_flush_device</span><span class="hljs-params">(<span class="hljs-keyword">struct</span> device *dev)</span><br>&#123;<br>    <span class="hljs-keyword">return</span> flush_device(dev);<br>&#125;<br><br><span class="hljs-type">int</span> <span class="hljs-title function_">finish_io</span><span class="hljs-params">(<span class="hljs-keyword">struct</span> device *dev)</span><br>&#123;<br>    <span class="hljs-keyword">return</span> do_flush_device(dev);<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后：</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> <span class="hljs-title function_">finish_io</span><span class="hljs-params">(<span class="hljs-keyword">struct</span> device *dev)</span><br>&#123;<br>    <span class="hljs-keyword">return</span> flush_device(dev);<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构手段：</strong> Inline Function、Inline Class、Collapse Hierarchy。</p>
+<p><strong>注意：</strong> 短函数不等于冗赘。一个只有一行的函数如果表达领域语义、保护接口边界、支持测试替换或维护兼容性，仍然可能很有价值。</p>
+<h3 id="15-夸夸其谈的通用性（Speculative-Generality）"><a href="#15-夸夸其谈的通用性（Speculative-Generality）" class="headerlink" title="15. 夸夸其谈的通用性（Speculative Generality）"></a>15. 夸夸其谈的通用性（Speculative Generality）</h3><p><strong>含义：</strong> 为尚未出现的需求预留接口、继承层次、参数和配置，导致当前设计比实际需要复杂。</p>
+<p><strong>重构前：</strong> 当前只支持一种固定的元数据校验算法，设计却要求所有调用者提供未来可能使用的策略参数。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">VerifyStrategy</span> &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-keyword">virtual</span> ~<span class="hljs-built_in">VerifyStrategy</span>() = <span class="hljs-keyword">default</span>;<br>    <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">bool</span> <span class="hljs-title">verify</span><span class="hljs-params">(<span class="hljs-type">const</span> Buffer&amp; buf, <span class="hljs-type">int</span> reserved)</span> <span class="hljs-type">const</span> </span>= <span class="hljs-number">0</span>;<br>&#125;;<br><span class="hljs-keyword">class</span> <span class="hljs-title class_">CrcVerify</span> : <span class="hljs-keyword">public</span> VerifyStrategy &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">verify</span><span class="hljs-params">(<span class="hljs-type">const</span> Buffer&amp; buf, <span class="hljs-type">int</span> reserved)</span> <span class="hljs-type">const</span> <span class="hljs-keyword">override</span> </span>&#123;<br>        <span class="hljs-keyword">return</span> <span class="hljs-built_in">crc_valid</span>(buf);  <span class="hljs-comment">// reserved 尚无用途</span><br>    &#125;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后：</strong> 假设这是内部代码、无其他实现或兼容性要求，直接保留当前所需能力。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">verify_metadata</span><span class="hljs-params">(<span class="hljs-type">const</span> Buffer&amp; buf)</span></span><br><span class="hljs-function"></span>&#123;<br>    <span class="hljs-keyword">return</span> <span class="hljs-built_in">crc_valid</span>(buf);<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构手段：</strong> Remove Dead Code、Inline Class、Collapse Hierarchy、Change Function Declaration。</p>
+<p><strong>注意：</strong> 遵循 YAGNI（不实现尚不需要的功能），但已经承诺的 ABI、稳定协议中的保留字段、确定需要的扩展点不能随意删除。</p>
+<h3 id="16-临时字段（Temporary-Field）"><a href="#16-临时字段（Temporary-Field）" class="headerlink" title="16. 临时字段（Temporary Field）"></a>16. 临时字段（Temporary Field）</h3><p><strong>含义：</strong> 对象的某些成员变量仅在特定操作期间才有意义，其他时候处于未设置、过期或无效状态，读者难以理解对象的不变量。</p>
+<p><strong>重构前：</strong> 校验用的工作状态保存在长期存在的设备对象中。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Device</span> &#123;<br>    <span class="hljs-type">uint32_t</span> crc_ = <span class="hljs-number">0</span>;<br>    <span class="hljs-type">size_t</span> verified_ = <span class="hljs-number">0</span>;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">verify</span><span class="hljs-params">(<span class="hljs-type">const</span> Buffer&amp; buf)</span> </span>&#123;<br>        crc_ = <span class="hljs-number">0</span>;<br>        verified_ = <span class="hljs-number">0</span>;<br>        <span class="hljs-built_in">update_crc</span>(buf, crc_, verified_);<br>        <span class="hljs-keyword">return</span> <span class="hljs-built_in">check_crc</span>(crc_, verified_);<br>    &#125;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后：</strong> 将状态局部化；如果多个辅助函数都使用这些变量，可提炼临时上下文。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">VerifyContext</span> &#123;<br>    <span class="hljs-type">uint32_t</span> crc = <span class="hljs-number">0</span>;<br>    <span class="hljs-type">size_t</span> verified = <span class="hljs-number">0</span>;<br>&#125;;<br><br><span class="hljs-keyword">class</span> <span class="hljs-title class_">Device</span> &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">verify</span><span class="hljs-params">(<span class="hljs-type">const</span> Buffer&amp; buf)</span> </span>&#123;<br>        VerifyContext ctx;<br>        <span class="hljs-built_in">update_crc</span>(buf, ctx.crc, ctx.verified);<br>        <span class="hljs-keyword">return</span> <span class="hljs-built_in">check_crc</span>(ctx.crc, ctx.verified);<br>    &#125;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构手段：</strong> Extract Class、Move Function；简单情形直接使用局部变量。</p>
+<p><strong>注意：</strong> 必须跨异步回调存续的请求上下文并非坏味道，不能随意改成栈变量。本例假设校验是同步的，原临时字段不对外可见。</p>
+<h3 id="17-过长的消息链（Message-Chains）"><a href="#17-过长的消息链（Message-Chains）" class="headerlink" title="17. 过长的消息链（Message Chains）"></a>17. 过长的消息链（Message Chains）</h3><p><strong>含义：</strong> 调用者为了得到一个结果，需要沿多个对象逐层访问，从而依赖中间对象的组织方式。</p>
+<p><strong>重构前：</strong></p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-type">uint64_t</span> capacity = fs.<span class="hljs-built_in">device</span>().<span class="hljs-built_in">queue</span>().<span class="hljs-built_in">limits</span>().<span class="hljs-built_in">capacity_bytes</span>();<br></code></pre></td></tr></table></figure>
+
+<p>调用者同时了解文件系统、设备、队列和限制对象的关系。如果设备内部结构变化，多个调用者都可能需要调整。</p>
+<p><strong>重构后：</strong> 将查询职责放到合适的接口上。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-function"><span class="hljs-type">uint64_t</span> <span class="hljs-title">Device::capacity_bytes</span><span class="hljs-params">()</span> <span class="hljs-type">const</span></span><br><span class="hljs-function"></span>&#123;<br>    <span class="hljs-keyword">return</span> <span class="hljs-built_in">queue</span>().<span class="hljs-built_in">limits</span>().<span class="hljs-built_in">capacity_bytes</span>();<br>&#125;<br><br><span class="hljs-function"><span class="hljs-type">uint64_t</span> <span class="hljs-title">FileSystem::capacity_bytes</span><span class="hljs-params">()</span> <span class="hljs-type">const</span></span><br><span class="hljs-function"></span>&#123;<br>    <span class="hljs-keyword">return</span> <span class="hljs-built_in">device</span>().<span class="hljs-built_in">capacity_bytes</span>();<br>&#125;<br><br><span class="hljs-comment">// 调用者</span><br><span class="hljs-type">uint64_t</span> capacity = fs.<span class="hljs-built_in">capacity_bytes</span>();<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构手段：</strong> Hide Delegate、Extract Function、Move Function。</p>
+<p><strong>注意：</strong> 并非所有链式调用都有问题。流式接口、构建器、ranges 数据管道与访问多个内部对象的消息链含义不同。隐藏委托过多也会形成中间人。</p>
+<h3 id="18-中间人（Middle-Man）"><a href="#18-中间人（Middle-Man）" class="headerlink" title="18. 中间人（Middle Man）"></a>18. 中间人（Middle Man）</h3><p><strong>含义：</strong> 某个对象的大量方法只是转发给另一个对象，没有独立语义、策略或边界价值。</p>
+<p><strong>重构前：</strong> 假设 <code>StorageProxy</code> 只是内部包装器，不负责同步、权限、生命周期或稳定接口。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">StorageProxy</span> &#123;<br>    Device&amp; dev_;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-keyword">explicit</span> <span class="hljs-title">StorageProxy</span><span class="hljs-params">(Device&amp; dev)</span> : dev_(dev) &#123;</span>&#125;<br>    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">read</span><span class="hljs-params">(Buffer&amp; b)</span> </span>&#123; <span class="hljs-keyword">return</span> dev_.<span class="hljs-built_in">read</span>(b); &#125;<br>    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">write</span><span class="hljs-params">(<span class="hljs-type">const</span> Buffer&amp; b)</span> </span>&#123; <span class="hljs-keyword">return</span> dev_.<span class="hljs-built_in">write</span>(b); &#125;<br>    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">flush</span><span class="hljs-params">()</span> </span>&#123; <span class="hljs-keyword">return</span> dev_.<span class="hljs-built_in">flush</span>(); &#125;<br>&#125;;<br><br><span class="hljs-function">StorageProxy <span class="hljs-title">proxy</span><span class="hljs-params">(dev)</span></span>;<br>proxy.<span class="hljs-built_in">flush</span>();<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后：</strong> 在适合直接依赖设备的调用者中去掉中转层。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs cpp">Device&amp; storage = dev;<br>storage.<span class="hljs-built_in">flush</span>();<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构手段：</strong> Remove Middle Man、Inline Class。</p>
+<p><strong>注意：</strong> 代理、适配器、门面以及 VFS 等抽象层即使主要转发，也可能提供稳定接口、统一权限、协议转换或解耦；不能简单判定为中间人。</p>
+<h3 id="19-内幕交易（Insider-Trading，第一版-Inappropriate-Intimacy）"><a href="#19-内幕交易（Insider-Trading，第一版-Inappropriate-Intimacy）" class="headerlink" title="19. 内幕交易（Insider Trading，第一版 Inappropriate Intimacy）"></a>19. 内幕交易（Insider Trading，第一版 Inappropriate Intimacy）</h3><p><strong>含义：</strong> 不同模块过度依赖对方的内部数据布局或实现细节，破坏模块边界。</p>
+<p><strong>重构前：</strong> I&#x2F;O 模块直接维护设备队列的内部字段。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">Queue</span> &#123;<br>    <span class="hljs-type">unsigned</span> depth;<br>    <span class="hljs-type">unsigned</span> inflight;<br>&#125;;<br><br><span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">IoScheduler::try_submit</span><span class="hljs-params">(Queue&amp; q)</span></span><br><span class="hljs-function"></span>&#123;<br>    <span class="hljs-keyword">if</span> (q.inflight &gt;= q.depth)<br>        <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;<br>    ++q.inflight;<br>    <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后：</strong> 将容量规则和状态修改放回队列自身。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Queue</span> &#123;<br>    <span class="hljs-type">unsigned</span> depth_;<br>    <span class="hljs-type">unsigned</span> inflight_ = <span class="hljs-number">0</span>;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-keyword">explicit</span> <span class="hljs-title">Queue</span><span class="hljs-params">(<span class="hljs-type">unsigned</span> depth)</span> : depth_(depth) &#123;</span>&#125;<br>    <span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">try_acquire_slot</span><span class="hljs-params">()</span> </span>&#123;<br>        <span class="hljs-keyword">if</span> (inflight_ &gt;= depth_)<br>            <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;<br>        ++inflight_;<br>        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;<br>    &#125;<br>&#125;;<br><br><span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">IoScheduler::try_submit</span><span class="hljs-params">(Queue&amp; q)</span></span><br><span class="hljs-function"></span>&#123;<br>    <span class="hljs-keyword">return</span> q.<span class="hljs-built_in">try_acquire_slot</span>();<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构手段：</strong> Move Function、Move Field、Hide Delegate；减少不必要的双向依赖。</p>
+<p><strong>注意：</strong> 以上为单线程逻辑示意；并发场景下检查和更新必须作为适当的同步操作处理，完成路径也需要相应的释放接口。紧密协作且边界清晰的模块不一定存在此问题。</p>
+<h3 id="20-过大的类（Large-Class）"><a href="#20-过大的类（Large-Class）" class="headerlink" title="20. 过大的类（Large Class）"></a>20. 过大的类（Large Class）</h3><p><strong>含义：</strong> 一个类包含过多状态、行为和职责，逐渐演变为难以理解和维护的“万能对象”。</p>
+<p><strong>重构前：</strong> 一个设备类直接管理块 I&#x2F;O、统计、健康数据和重试策略。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">StorageDevice</span> &#123;<br>    <span class="hljs-type">int</span> fd_;<br>    <span class="hljs-type">uint64_t</span> read_bytes_, write_bytes_;<br>    <span class="hljs-type">unsigned</span> life_a_, life_b_;<br>    <span class="hljs-type">unsigned</span> retries_, timeout_ms_;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">read</span><span class="hljs-params">(Buffer&amp; b)</span></span>;<br>    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">write</span><span class="hljs-params">(<span class="hljs-type">const</span> Buffer&amp; b)</span></span>;<br>    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">update_stats</span><span class="hljs-params">()</span></span>;<br>    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">read_health</span><span class="hljs-params">()</span></span>;<br>    <span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">should_retry</span><span class="hljs-params">(<span class="hljs-type">int</span> error)</span></span>;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后：</strong> 提炼独立职责，同时保留设备对象作为协调者。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">IoStats</span> &#123;<br>    <span class="hljs-type">uint64_t</span> read_bytes_ = <span class="hljs-number">0</span>, write_bytes_ = <span class="hljs-number">0</span>;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">update</span><span class="hljs-params">()</span></span>;<br>&#125;;<br><span class="hljs-keyword">class</span> <span class="hljs-title class_">HealthInfo</span> &#123;<br>    <span class="hljs-type">unsigned</span> life_a_ = <span class="hljs-number">0</span>, life_b_ = <span class="hljs-number">0</span>;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">refresh</span><span class="hljs-params">(<span class="hljs-type">int</span> fd)</span></span>;<br>&#125;;<br><span class="hljs-keyword">class</span> <span class="hljs-title class_">RetryPolicy</span> &#123;<br>    <span class="hljs-type">unsigned</span> retries_, timeout_ms_;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">should_retry</span><span class="hljs-params">(<span class="hljs-type">int</span> error)</span></span>;<br>&#125;;<br><span class="hljs-keyword">class</span> <span class="hljs-title class_">StorageDevice</span> &#123;<br>    <span class="hljs-type">int</span> fd_;<br>    IoStats stats_;<br>    HealthInfo health_;<br>    RetryPolicy policy_;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">read</span><span class="hljs-params">(Buffer&amp; b)</span></span>;<br>    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">write</span><span class="hljs-params">(<span class="hljs-type">const</span> Buffer&amp; b)</span></span>;<br>    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">update_stats</span><span class="hljs-params">()</span> </span>&#123; stats_.<span class="hljs-built_in">update</span>(); &#125;<br>    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">read_health</span><span class="hljs-params">()</span> </span>&#123; health_.<span class="hljs-built_in">refresh</span>(fd_); &#125;<br>    <span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">should_retry</span><span class="hljs-params">(<span class="hljs-type">int</span> error)</span> </span>&#123; <span class="hljs-keyword">return</span> policy_.<span class="hljs-built_in">should_retry</span>(error); &#125;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p>原有设备接口可以先保留，内部实现逐步委托给新组件。</p>
+<p><strong>重构手段：</strong> Extract Class、Extract Superclass（确有共享抽象时）。C 语言中可拆分结构体及所属模块。</p>
+<p><strong>注意：</strong> 不要按固定字段数量机械拆类。文件系统的核心状态结构可能天然较大，应依据字段生命周期、锁保护域和职责边界判断。</p>
+<h3 id="21-异曲同工的类（Alternative-Classes-with-Different-Interfaces）"><a href="#21-异曲同工的类（Alternative-Classes-with-Different-Interfaces）" class="headerlink" title="21. 异曲同工的类（Alternative Classes with Different Interfaces）"></a>21. 异曲同工的类（Alternative Classes with Different Interfaces）</h3><p><strong>含义：</strong> 两个类提供可以相互替换的能力，但接口名称、参数或返回值不一致，使调用者不得不分别处理。</p>
+<p><strong>重构前：</strong> 两种设备的读取能力类似，但调用接口不同。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">UfsReader</span> &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">read</span><span class="hljs-params">(<span class="hljs-type">uint64_t</span> offset, <span class="hljs-type">void</span>* buf, <span class="hljs-type">size_t</span> len)</span></span>;<br>&#125;;<br><span class="hljs-keyword">class</span> <span class="hljs-title class_">UsbReader</span> &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">read_data</span><span class="hljs-params">(<span class="hljs-type">void</span>* buf, <span class="hljs-type">size_t</span> len, <span class="hljs-type">uint64_t</span> offset)</span></span>;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后：</strong> 统一契约。如果旧类接口不能改变，可通过适配器实现同样的目标。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">BlockReader</span> &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-keyword">virtual</span> ~<span class="hljs-built_in">BlockReader</span>() = <span class="hljs-keyword">default</span>;<br>    <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">int</span> <span class="hljs-title">read</span><span class="hljs-params">(<span class="hljs-type">uint64_t</span> offset, <span class="hljs-type">void</span>* buf, <span class="hljs-type">size_t</span> len)</span> </span>= <span class="hljs-number">0</span>;<br>&#125;;<br><span class="hljs-keyword">class</span> <span class="hljs-title class_">UfsReader</span> : <span class="hljs-keyword">public</span> BlockReader &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">read</span><span class="hljs-params">(<span class="hljs-type">uint64_t</span> offset, <span class="hljs-type">void</span>* buf, <span class="hljs-type">size_t</span> len)</span> <span class="hljs-keyword">override</span></span>;<br>&#125;;<br><span class="hljs-keyword">class</span> <span class="hljs-title class_">UsbReader</span> : <span class="hljs-keyword">public</span> BlockReader &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">read</span><span class="hljs-params">(<span class="hljs-type">uint64_t</span> offset, <span class="hljs-type">void</span>* buf, <span class="hljs-type">size_t</span> len)</span> <span class="hljs-keyword">override</span></span>;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构手段：</strong> Change Function Declaration、Move Function、Extract Superclass；必要时用适配器。</p>
+<p><strong>注意：</strong> 接口名字相同还不够，必须统一单位、错误码、部分读取、阻塞语义等行为契约。能力确实不同的设备不应被强行包装成完全相同的接口。</p>
+<h3 id="22-纯数据类（Data-Class）"><a href="#22-纯数据类（Data-Class）" class="headerlink" title="22. 纯数据类（Data Class）"></a>22. 纯数据类（Data Class）</h3><p><strong>含义：</strong> 对象只有字段和读写访问器，而与这些数据密切相关的业务规则全部散落在外部。</p>
+<p><strong>重构前：</strong></p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">Segment</span> &#123;<br>    <span class="hljs-type">unsigned</span> valid_blocks;<br>    <span class="hljs-type">unsigned</span> total_blocks;<br>&#125;;<br><br><span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">is_empty</span><span class="hljs-params">(<span class="hljs-type">const</span> Segment&amp; s)</span> </span>&#123; <span class="hljs-keyword">return</span> s.valid_blocks == <span class="hljs-number">0</span>; &#125;<br><span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">is_full</span><span class="hljs-params">(<span class="hljs-type">const</span> Segment&amp; s)</span> </span>&#123; <span class="hljs-keyword">return</span> s.valid_blocks == s.total_blocks; &#125;<br><span class="hljs-function"><span class="hljs-type">unsigned</span> <span class="hljs-title">free_blocks</span><span class="hljs-params">(<span class="hljs-type">const</span> Segment&amp; s)</span> </span>&#123;<br>    <span class="hljs-keyword">return</span> s.total_blocks - s.valid_blocks;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后：</strong> 将数据和与其密切相关的行为集中管理。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Segment</span> &#123;<br>    <span class="hljs-type">unsigned</span> valid_blocks_;<br>    <span class="hljs-type">unsigned</span> total_blocks_;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-comment">// 假设传入有效计数，且 valid &lt;= total。</span><br>    <span class="hljs-built_in">Segment</span>(<span class="hljs-type">unsigned</span> valid, <span class="hljs-type">unsigned</span> total)<br>        : <span class="hljs-built_in">valid_blocks_</span>(valid), <span class="hljs-built_in">total_blocks_</span>(total) &#123;&#125;<br>    <span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">is_empty</span><span class="hljs-params">()</span> <span class="hljs-type">const</span> </span>&#123; <span class="hljs-keyword">return</span> valid_blocks_ == <span class="hljs-number">0</span>; &#125;<br>    <span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">is_full</span><span class="hljs-params">()</span> <span class="hljs-type">const</span> </span>&#123; <span class="hljs-keyword">return</span> valid_blocks_ == total_blocks_; &#125;<br>    <span class="hljs-function"><span class="hljs-type">unsigned</span> <span class="hljs-title">free_blocks</span><span class="hljs-params">()</span> <span class="hljs-type">const</span> </span>&#123; <span class="hljs-keyword">return</span> total_blocks_ - valid_blocks_; &#125;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构手段：</strong> Encapsulate Record、Move Function、Remove Setting Method。C 可以用不透明结构体和模块函数达到类似效果。</p>
+<p><strong>注意：</strong> DTO、磁盘布局结构、UAPI 结构、协议消息天然可能只是数据载体。本例只是通用段计数模型，不是对 F2FS 可分配空间的准确计算；实际空闲块还受分配策略及状态约束。</p>
+<h3 id="23-被拒绝的遗赠（Refused-Bequest）"><a href="#23-被拒绝的遗赠（Refused-Bequest）" class="headerlink" title="23. 被拒绝的遗赠（Refused Bequest）"></a>23. 被拒绝的遗赠（Refused Bequest）</h3><p><strong>含义：</strong> 子类继承了父类中不适用于自己的行为，常见表现是空实现、抛出不支持异常，或者违反父类接口承诺。</p>
+<p><strong>重构前：</strong> 假设父接口承诺所有设备都可写，但只读设备无法履行这一承诺。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Device</span> &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-keyword">virtual</span> ~<span class="hljs-built_in">Device</span>() = <span class="hljs-keyword">default</span>;<br>    <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">int</span> <span class="hljs-title">read</span><span class="hljs-params">(Buffer&amp; b)</span> </span>= <span class="hljs-number">0</span>;<br>    <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">int</span> <span class="hljs-title">write</span><span class="hljs-params">(<span class="hljs-type">const</span> Buffer&amp; b)</span> </span>= <span class="hljs-number">0</span>;<br>&#125;;<br><span class="hljs-keyword">class</span> <span class="hljs-title class_">ReadOnlyDevice</span> : <span class="hljs-keyword">public</span> Device &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">read</span><span class="hljs-params">(Buffer&amp; b)</span> <span class="hljs-keyword">override</span></span>;<br>    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">write</span><span class="hljs-params">(<span class="hljs-type">const</span> Buffer&amp; b)</span> <span class="hljs-keyword">override</span> </span>&#123; <span class="hljs-keyword">return</span> -EROFS; &#125;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后：</strong> 根据真实能力拆分接口。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-keyword">class</span> <span class="hljs-title class_">ReadableDevice</span> &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-keyword">virtual</span> ~<span class="hljs-built_in">ReadableDevice</span>() = <span class="hljs-keyword">default</span>;<br>    <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">int</span> <span class="hljs-title">read</span><span class="hljs-params">(Buffer&amp; b)</span> </span>= <span class="hljs-number">0</span>;<br>&#125;;<br><span class="hljs-keyword">class</span> <span class="hljs-title class_">WritableDevice</span> : <span class="hljs-keyword">public</span> ReadableDevice &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">int</span> <span class="hljs-title">write</span><span class="hljs-params">(<span class="hljs-type">const</span> Buffer&amp; b)</span> </span>= <span class="hljs-number">0</span>;<br>&#125;;<br><span class="hljs-keyword">class</span> <span class="hljs-title class_">ReadOnlyDevice</span> : <span class="hljs-keyword">public</span> ReadableDevice &#123;<br><span class="hljs-keyword">public</span>:<br>    <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">read</span><span class="hljs-params">(Buffer&amp; b)</span> <span class="hljs-keyword">override</span></span>;<br>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p>写入调用者使用 <code>WritableDevice&amp;</code>，只读调用者使用 <code>ReadableDevice&amp;</code>。迁移中应保留已有对外错误行为（例如通过旧接口适配层返回 <code>-EROFS</code>），而不是直接删除旧入口。</p>
+<p><strong>重构手段：</strong> Push Down Method、Push Down Field、Replace Subclass with Delegate、Replace Superclass with Delegate。</p>
+<p><strong>注意：</strong> 如果父接口本来就明确允许设备返回 <code>-EROFS</code> 或 <code>-EOPNOTSUPP</code>，那么该实现未必违反契约，也未必是坏味道。应关注继承关系是否满足可替换性，而不只是方法是否被使用。</p>
+<h3 id="24-注释（Comments）"><a href="#24-注释（Comments）" class="headerlink" title="24. 注释（Comments）"></a>24. 注释（Comments）</h3><p><strong>含义：</strong> 注释本身不是坏味道；当大量注释只能用来翻译晦涩代码、弥补命名不清或隐藏复杂逻辑时，它们是需要重构的信号。</p>
+<p><strong>重构前：</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">// 如果存在脏元数据且已经达到同步间隔，就触发同步</span><br><span class="hljs-keyword">if</span> (dirty_meta &gt; <span class="hljs-number">0</span> &amp;&amp; now_ms - last_sync_ms &gt;= interval_ms)<br>    sync_metadata();<br></code></pre></td></tr></table></figure>
+
+<p><strong>重构后：</strong> 使用有语义的变量表达判断。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">bool</span> has_dirty_metadata = dirty_meta &gt; <span class="hljs-number">0</span>;<br><span class="hljs-type">bool</span> sync_interval_elapsed = now_ms - last_sync_ms &gt;= interval_ms;<br><br><span class="hljs-keyword">if</span> (has_dirty_metadata &amp;&amp; sync_interval_elapsed)<br>    sync_metadata();<br></code></pre></td></tr></table></figure>
+
+<p>假设时间值来自同一单调时间域，且差值计算遵循既有类型与回绕约束。</p>
+<p><strong>重构手段：</strong> Extract Variable、Extract Function、Change Function Declaration、Introduce Assertion。</p>
+<p><strong>注意：</strong> 应保留解释“为什么”的注释，例如硬件 errata、锁顺序、内存屏障、磁盘格式兼容性、掉电一致性和不明显的不变量。不要以消除注释为目标，更不要删除版权或许可证信息。</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>《重构：改善既有代码的设计》——代码坏味道详解</div>
+      <div>http://example.com/2026/12/16/《重构：改善既有代码的设计》——代码坏味道详解/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>OneAmx</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月16日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2026/12/15/%E5%9B%BA%E6%80%81%E7%A1%AC%E7%9B%98%E4%B8%BB%E6%B5%81%E5%8E%82%E5%95%86%E6%80%A7%E8%83%BD%E6%B5%8B%E8%AF%95/" title="固态硬盘主流厂商性能测试">
+                        <span class="hidden-mobile">固态硬盘主流厂商性能测试</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  <script>
+  Fluid.utils.createScript('https://lib.baomitu.com/mermaid/8.14.0/mermaid.min.js', function() {
+    mermaid.initialize({"theme":"default"});
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('mermaid' in window) {
+        mermaid.init();
+      }
+    });
+  });
+</script>
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="leancloud-site-pv-container" style="display: none">
+        总访问量 
+        <span id="leancloud-site-pv"></span>
+         次
+      </span>
+    
+    
+      <span id="leancloud-site-uv-container" style="display: none">
+        总访客数 
+        <span id="leancloud-site-uv"></span>
+         人
+      </span>
+    
+    
+
+  
+</div>
+
+  
+  
+  
+</div>
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="/js/leancloud.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+
+  <canvas class="fireworks" style="position: fixed;left: 0;top: 0;z-index: 1; pointer-events: none;" ></canvas> 
+  <script type="text/javascript" src="//cdn.bootcss.com/animejs/2.2.0/anime.min.js"></script> 
+  <script type="text/javascript" src="/js/fireworks.js"></script>
+
+<script src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"pluginRootPath":"live2dw/","pluginJsPath":"lib/","pluginModelPath":"assets/","tagMode":false,"log":false,"model":{"jsonPath":"/live2dw/assets/tororo.model.json"},"display":{"position":"left","width":250,"height":500},"mobile":{"show":true}});</script></body>
+</html>
