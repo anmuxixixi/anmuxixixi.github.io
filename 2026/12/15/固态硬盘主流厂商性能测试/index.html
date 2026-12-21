@@ -32,7 +32,7 @@
 <meta property="og:image" content="http://example.com/2026/12/15/%E5%9B%BA%E6%80%81%E7%A1%AC%E7%9B%98%E4%B8%BB%E6%B5%81%E5%8E%82%E5%95%86%E6%80%A7%E8%83%BD%E6%B5%8B%E8%AF%95/image-20261220145358523.png">
 <meta property="og:image" content="http://example.com/2026/12/15/%E5%9B%BA%E6%80%81%E7%A1%AC%E7%9B%98%E4%B8%BB%E6%B5%81%E5%8E%82%E5%95%86%E6%80%A7%E8%83%BD%E6%B5%8B%E8%AF%95/image-20261220151145202.png">
 <meta property="article:published_time" content="2026-12-15T14:32:28.000Z">
-<meta property="article:modified_time" content="2026-12-20T08:26:51.968Z">
+<meta property="article:modified_time" content="2026-12-20T08:48:32.311Z">
 <meta property="article:author" content="OneAmx">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="http://example.com/2026/12/15/%E5%9B%BA%E6%80%81%E7%A1%AC%E7%9B%98%E4%B8%BB%E6%B5%81%E5%8E%82%E5%95%86%E6%80%A7%E8%83%BD%E6%B5%8B%E8%AF%95/image-20261220144208959.png">
@@ -224,7 +224,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          12k 字
+          13k 字
         
       </span>
     
@@ -235,7 +235,7 @@
         
         
         
-          100 分钟
+          107 分钟
         
       </span>
     
@@ -827,6 +827,114 @@
 </tr>
 </tbody></table>
 <p>❗❗❗<strong>特别注意：手机OTA升级属于顺序读写</strong></p>
+<h2 id="一些误区"><a href="#一些误区" class="headerlink" title="一些误区"></a>一些误区</h2><h3 id="DRAM和SLC模拟缓存差异"><a href="#DRAM和SLC模拟缓存差异" class="headerlink" title="DRAM和SLC模拟缓存差异"></a>DRAM和SLC模拟缓存差异</h3><p><strong>我们平时评测固态硬盘时所说的“缓内速度”和“缓外速度”，通常指的是 SLC Cache 耗尽前后的写入速度。</strong></p>
+<p>DRAM 主要负责帮助主控管理 NAND Flash，而 SLC Cache 主要负责加速用户数据的写入。</p>
+<p>⛔<strong>DRAM的主要用途是存放FTL表，即使固态硬盘里面没有DRAM，厂商也会通过HBM技术把FTL表放在DDR中。所以DRAM根本不涉及存放真正的用户数据。</strong></p>
+<table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>DRAM Cache</th>
+<th>SLC Cache</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>物理介质</td>
+<td>动态随机存取存储器</td>
+<td>NAND Flash</td>
+</tr>
+<tr>
+<td>是否独立芯片</td>
+<td>通常是，也可能封装集成</td>
+<td>通常从 TLC&#x2F;QLC NAND 中划分</td>
+</tr>
+<tr>
+<td>断电后数据</td>
+<td>丢失</td>
+<td>已完成编程的数据可以保留</td>
+</tr>
+<tr>
+<td>访问延迟</td>
+<td>ns 级</td>
+<td>μs 级</td>
+</tr>
+<tr>
+<td>主要存放内容</td>
+<td>FTL 映射表、元数据、临时数据</td>
+<td>用户写入的数据</td>
+</tr>
+<tr>
+<td>主要作用</td>
+<td>加快地址查找和数据管理</td>
+<td>提高突发写入速度</td>
+</tr>
+<tr>
+<td>是否影响随机性能</td>
+<td>显著影响</td>
+<td>也会影响</td>
+</tr>
+<tr>
+<td>是否影响持续顺序写</td>
+<td>有影响</td>
+<td>通常影响更直接</td>
+</tr>
+<tr>
+<td>是否占用 NAND 空间</td>
+<td>否</td>
+<td>是</td>
+</tr>
+<tr>
+<td>是否涉及 NAND 擦写寿命</td>
+<td>自身不涉及</td>
+<td>涉及</td>
+</tr>
+<tr>
+<td>是否对应通常所说的缓内、缓外</td>
+<td>否</td>
+<td><strong>是</strong></td>
+</tr>
+</tbody></table>
+<h3 id="FTL表和FTL层"><a href="#FTL表和FTL层" class="headerlink" title="FTL表和FTL层"></a>FTL表和FTL层</h3><blockquote>
+<p>《深入浅出SSD》原文</p>
+<p><strong>FTL（Flash Translation Layer，闪存转换层）是SSD固件的核心组成部分，负责主机逻辑地址空间到闪存物理地址空间的映射。由于NAND Flash具有无法原地覆盖写、擦写寿命有限、读干扰、数据保持及坏块等物理特性，FTL还需要实现垃圾回收、磨损均衡、坏块管理、读干扰处理及数据保持管理等功能，从而提高存储设备的性能、可靠性和耐用性。</strong></p>
+</blockquote>
+<p><strong>FTL 是一套运行在存储主控上的固件逻辑，FTL 映射表是这套固件维护的数据结构，DRAM&#x2F;SRAM 是存放这些数据结构的存储空间</strong></p>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>存放位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FTL 固件代码</td>
+<td>ROM、内部非易失存储或 NAND 固件保留区</td>
+</tr>
+<tr>
+<td>FTL 运行时的代码及变量</td>
+<td>主控内部 SRAM、指令缓存或其他运行内存</td>
+</tr>
+<tr>
+<td><strong>FTL 映射表缓存</strong></td>
+<td>SRAM、DRAM</td>
+</tr>
+<tr>
+<td><strong>FTL 映射表持久化信息</strong></td>
+<td>NAND Flash</td>
+</tr>
+<tr>
+<td>GC 管理数据</td>
+<td>SRAM&#x2F;DRAM，必要信息保存到 NAND 或可重建</td>
+</tr>
+<tr>
+<td>磨损均衡统计</td>
+<td>SRAM&#x2F;DRAM，持久化到 NAND 等介质</td>
+</tr>
+<tr>
+<td>坏块管理信息</td>
+<td>NAND 等非易失存储及运行时缓存</td>
+</tr>
+</tbody></table>
 
                 
               </div>
