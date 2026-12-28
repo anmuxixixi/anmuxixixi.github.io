@@ -16,17 +16,17 @@
   <meta name="author" content="OneAmx">
   <meta name="keywords" content="">
   
-    <meta name="description" content="构造超大exfat镜像并且通过clang+ubsan检测溢出问题在平常的工作中，加法溢出和乘法溢出是非常常见的问题，在代码检视的时候非常难发现，并且我们想要复现问题的时候，手上很少会有一个超大的U盘或者SD卡设备支持我们进行故障注入，如果构造超大的exfat镜像，并且检测出溢出问题是个非常好的课题。 最近给社区提交的一笔代码中，发现了一个乘法溢出的问题 https:&#x2F;&#x2F;github.com&#x2F;exf">
+    <meta name="description" content="构造超大exfat镜像并且通过clang+ubsan检测溢出问题在平常的工作中，加法溢出和乘法溢出是非常常见的问题，在代码检视的时候非常难发现，并且我们想要复现问题的时候，手上很少会有一个超大的U盘或者SD卡设备支持我们进行故障注入，如何构造超大的exfat镜像，并且检测出溢出问题是个非常好的课题。 最近给社区提交的一笔代码中，发现了一个乘法溢出的问题 https:&#x2F;&#x2F;github.com&#x2F;exf">
 <meta property="og:type" content="article">
 <meta property="og:title" content="构造超大exfat镜像并且通过clang+ubsan检测溢出问题">
 <meta property="og:url" content="http://example.com/2026/12/27/%E6%9E%84%E9%80%A0%E8%B6%85%E5%A4%A7exfat%E9%95%9C%E5%83%8F%E5%B9%B6%E4%B8%94%E9%80%9A%E8%BF%87clang-ubsan%E6%A3%80%E6%B5%8B%E6%BA%A2%E5%87%BA%E9%97%AE%E9%A2%98/index.html">
 <meta property="og:site_name" content="喝口白桃呜龙">
-<meta property="og:description" content="构造超大exfat镜像并且通过clang+ubsan检测溢出问题在平常的工作中，加法溢出和乘法溢出是非常常见的问题，在代码检视的时候非常难发现，并且我们想要复现问题的时候，手上很少会有一个超大的U盘或者SD卡设备支持我们进行故障注入，如果构造超大的exfat镜像，并且检测出溢出问题是个非常好的课题。 最近给社区提交的一笔代码中，发现了一个乘法溢出的问题 https:&#x2F;&#x2F;github.com&#x2F;exf">
+<meta property="og:description" content="构造超大exfat镜像并且通过clang+ubsan检测溢出问题在平常的工作中，加法溢出和乘法溢出是非常常见的问题，在代码检视的时候非常难发现，并且我们想要复现问题的时候，手上很少会有一个超大的U盘或者SD卡设备支持我们进行故障注入，如何构造超大的exfat镜像，并且检测出溢出问题是个非常好的课题。 最近给社区提交的一笔代码中，发现了一个乘法溢出的问题 https:&#x2F;&#x2F;github.com&#x2F;exf">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="http://example.com/2026/12/27/%E6%9E%84%E9%80%A0%E8%B6%85%E5%A4%A7exfat%E9%95%9C%E5%83%8F%E5%B9%B6%E4%B8%94%E9%80%9A%E8%BF%87clang-ubsan%E6%A3%80%E6%B5%8B%E6%BA%A2%E5%87%BA%E9%97%AE%E9%A2%98/image-20261227230229137.png">
 <meta property="og:image" content="http://example.com/2026/12/27/%E6%9E%84%E9%80%A0%E8%B6%85%E5%A4%A7exfat%E9%95%9C%E5%83%8F%E5%B9%B6%E4%B8%94%E9%80%9A%E8%BF%87clang-ubsan%E6%A3%80%E6%B5%8B%E6%BA%A2%E5%87%BA%E9%97%AE%E9%A2%98/image-20261227230543412.png">
 <meta property="article:published_time" content="2026-12-27T14:55:28.000Z">
-<meta property="article:modified_time" content="2026-12-27T15:09:42.880Z">
+<meta property="article:modified_time" content="2026-12-28T15:11:34.544Z">
 <meta property="article:author" content="OneAmx">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="http://example.com/2026/12/27/%E6%9E%84%E9%80%A0%E8%B6%85%E5%A4%A7exfat%E9%95%9C%E5%83%8F%E5%B9%B6%E4%B8%94%E9%80%9A%E8%BF%87clang-ubsan%E6%A3%80%E6%B5%8B%E6%BA%A2%E5%87%BA%E9%97%AE%E9%A2%98/image-20261227230229137.png">
@@ -280,7 +280,7 @@
             
               <div class="markdown-body">
                 
-                <h1 id="构造超大exfat镜像并且通过clang-ubsan检测溢出问题"><a href="#构造超大exfat镜像并且通过clang-ubsan检测溢出问题" class="headerlink" title="构造超大exfat镜像并且通过clang+ubsan检测溢出问题"></a>构造超大exfat镜像并且通过clang+ubsan检测溢出问题</h1><p>在平常的工作中，加法溢出和乘法溢出是非常常见的问题，在代码检视的时候非常难发现，并且我们想要复现问题的时候，手上很少会有一个超大的U盘或者SD卡设备支持我们进行故障注入，如果构造超大的exfat镜像，并且检测出溢出问题是个非常好的课题。</p>
+                <h1 id="构造超大exfat镜像并且通过clang-ubsan检测溢出问题"><a href="#构造超大exfat镜像并且通过clang-ubsan检测溢出问题" class="headerlink" title="构造超大exfat镜像并且通过clang+ubsan检测溢出问题"></a>构造超大exfat镜像并且通过clang+ubsan检测溢出问题</h1><p>在平常的工作中，加法溢出和乘法溢出是非常常见的问题，在代码检视的时候非常难发现，并且我们想要复现问题的时候，手上很少会有一个超大的U盘或者SD卡设备支持我们进行故障注入，如何构造超大的exfat镜像，并且检测出溢出问题是个非常好的课题。</p>
 <p>最近给社区提交的一笔代码中，发现了一个乘法溢出的问题</p>
 <p><a target="_blank" rel="noopener" href="https://github.com/exfatprogs/exfatprogs/pull/424/changes/0bda5c0aee67266659e97a87108bd36ecf670556">https://github.com/exfatprogs/exfatprogs/pull/424/changes/0bda5c0aee67266659e97a87108bd36ecf670556</a></p>
 <img src="/2026/12/27/%E6%9E%84%E9%80%A0%E8%B6%85%E5%A4%A7exfat%E9%95%9C%E5%83%8F%E5%B9%B6%E4%B8%94%E9%80%9A%E8%BF%87clang-ubsan%E6%A3%80%E6%B5%8B%E6%BA%A2%E5%87%BA%E9%97%AE%E9%A2%98/image-20261227230229137.png" srcset="/img/loading.gif" lazyload alt="image-20261227230229137" style="zoom:67%;">
