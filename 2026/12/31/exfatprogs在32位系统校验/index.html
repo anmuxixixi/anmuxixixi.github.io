@@ -16,18 +16,18 @@
   <meta name="author" content="OneAmx">
   <meta name="keywords" content="">
   
-    <meta name="description" content="exfatprogs在32位系统校验最近发现exfatprogs的32位系统有一些bug，在64位系统没有，但是我的阿里云是64位的，怎么去校验呢？ 1.安装32位编译依赖 12345dpkg --add-architecture i386apt updateapt install gcc-multilib libc6-dev-i386 \    lib32ubsan1 libblkid-dev:">
+    <meta name="description" content="exfatprogs在32位系统校验最近发现exfatprogs的32位系统有一些bug，在64位系统没有，但是我的阿里云是64位的，怎么去校验呢？ 环境安装编译1.安装32位编译依赖 12345dpkg --add-architecture i386apt updateapt install gcc-multilib libc6-dev-i386 \    lib32ubsan1 libblki">
 <meta property="og:type" content="article">
 <meta property="og:title" content="exfatprogs在32位系统校验">
 <meta property="og:url" content="http://example.com/2026/12/31/exfatprogs%E5%9C%A832%E4%BD%8D%E7%B3%BB%E7%BB%9F%E6%A0%A1%E9%AA%8C/index.html">
 <meta property="og:site_name" content="喝口白桃呜龙">
-<meta property="og:description" content="exfatprogs在32位系统校验最近发现exfatprogs的32位系统有一些bug，在64位系统没有，但是我的阿里云是64位的，怎么去校验呢？ 1.安装32位编译依赖 12345dpkg --add-architecture i386apt updateapt install gcc-multilib libc6-dev-i386 \    lib32ubsan1 libblkid-dev:">
+<meta property="og:description" content="exfatprogs在32位系统校验最近发现exfatprogs的32位系统有一些bug，在64位系统没有，但是我的阿里云是64位的，怎么去校验呢？ 环境安装编译1.安装32位编译依赖 12345dpkg --add-architecture i386apt updateapt install gcc-multilib libc6-dev-i386 \    lib32ubsan1 libblki">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="http://example.com/2026/12/31/exfatprogs%E5%9C%A832%E4%BD%8D%E7%B3%BB%E7%BB%9F%E6%A0%A1%E9%AA%8C/image-20261231204039070.png">
 <meta property="og:image" content="http://example.com/2026/12/31/exfatprogs%E5%9C%A832%E4%BD%8D%E7%B3%BB%E7%BB%9F%E6%A0%A1%E9%AA%8C/image-20261231204004986.png">
 <meta property="og:image" content="http://example.com/2026/12/31/exfatprogs%E5%9C%A832%E4%BD%8D%E7%B3%BB%E7%BB%9F%E6%A0%A1%E9%AA%8C/image-20261231204113102.png">
 <meta property="article:published_time" content="2026-12-31T12:34:05.000Z">
-<meta property="article:modified_time" content="2026-12-31T12:41:43.524Z">
+<meta property="article:modified_time" content="2026-12-31T12:45:51.494Z">
 <meta property="article:author" content="OneAmx">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="http://example.com/2026/12/31/exfatprogs%E5%9C%A832%E4%BD%8D%E7%B3%BB%E7%BB%9F%E6%A0%A1%E9%AA%8C/image-20261231204039070.png">
@@ -219,7 +219,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          1.2k 字
+          1.3k 字
         
       </span>
     
@@ -230,7 +230,7 @@
         
         
         
-          10 分钟
+          12 分钟
         
       </span>
     
@@ -282,7 +282,7 @@
               <div class="markdown-body">
                 
                 <h1 id="exfatprogs在32位系统校验"><a href="#exfatprogs在32位系统校验" class="headerlink" title="exfatprogs在32位系统校验"></a>exfatprogs在32位系统校验</h1><p>最近发现exfatprogs的32位系统有一些bug，在64位系统没有，但是我的阿里云是64位的，怎么去校验呢？</p>
-<p><strong>1.安装32位编译依赖</strong></p>
+<h2 id="环境安装编译"><a href="#环境安装编译" class="headerlink" title="环境安装编译"></a>环境安装编译</h2><p><strong>1.安装32位编译依赖</strong></p>
 <figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs shell">dpkg --add-architecture i386<br>apt update<br><br>apt install gcc-multilib libc6-dev-i386 \<br>    lib32ubsan1 libblkid-dev:i386<br></code></pre></td></tr></table></figure>
 
 <p><strong>2.清理之前的编译结果</strong></p>
@@ -310,9 +310,7 @@
 <p>预期包含类似：</p>
 <figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs shell">libubsan.so.1 =&gt; /lib32/libubsan.so.1<br></code></pre></td></tr></table></figure>
 
-
-
-<p>示例：在exfatprogs现在有个bug，就是偏移后溢出</p>
+<h2 id="实战案例"><a href="#实战案例" class="headerlink" title="实战案例"></a>实战案例</h2><p>示例：在exfatprogs现在有个bug，就是偏移后溢出</p>
 <img src="/2026/12/31/exfatprogs%E5%9C%A832%E4%BD%8D%E7%B3%BB%E7%BB%9F%E6%A0%A1%E9%AA%8C/image-20261231204004986.png" srcset="/img/loading.gif" lazyload alt="image-20261231204004986" style="zoom:50%;">
 
 <p>我们编译后进行测试</p>
@@ -320,6 +318,10 @@
 
 <p>正常检测出来了</p>
 <img src="/2026/12/31/exfatprogs%E5%9C%A832%E4%BD%8D%E7%B3%BB%E7%BB%9F%E6%A0%A1%E9%AA%8C/image-20261231204113102.png" srcset="/img/loading.gif" lazyload alt="image-20261231204113102" style="zoom:80%;">
+
+<h2 id="恢复64位编译"><a href="#恢复64位编译" class="headerlink" title="恢复64位编译"></a>恢复64位编译</h2><p>直接执行：</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs shell">make distclean<br><br>unset CC CFLAGS CPPFLAGS LDFLAGS<br>unset PKG_CONFIG_LIBDIR PKG_CONFIG_PATH<br>unset UBSAN_OPTIONS<br><br>./configure<br><br>make -j$(nproc)<br></code></pre></td></tr></table></figure>
+
 
                 
               </div>
